@@ -57,7 +57,7 @@ export default function LoginPage() {
               const { error: createError } = await supabase.from("profiles").insert({
                 id: user.id,
                 display_name: user.email?.split("@")[0] || "User",
-                user_role: "creator",
+                user_role: user.user_metadata?.user_role === "creator" ? "creator" : "customer",
                 is_verified: false,
                 created_at: new Date().toISOString(),
                 updated_at: new Date().toISOString(),
@@ -67,21 +67,21 @@ export default function LoginPage() {
                 console.error("Failed to create profile:", createError);
               }
               
-              router.replace("/dashboard/creator/overview");
+              router.replace(`/dashboard/${user.user_metadata?.user_role === "creator" ? "creator" : "customer"}/overview`);
               return;
             }
             
             // Other errors - default to creator dashboard
-            router.replace("/dashboard/creator/overview");
+            router.replace(`/dashboard/${user.user_metadata?.user_role === "creator" ? "creator" : "customer"}/overview`);
             return;
           }
 
-          const role = profileData?.user_role || "creator";
+          const role = ["customer", "creator", "admin"].includes(profileData?.user_role) ? profileData.user_role : "customer";
           router.replace(`/dashboard/${role}/overview`);
         } catch (err) {
           console.error("Error checking auth:", err);
           // Default to creator dashboard on error
-          router.replace("/dashboard/creator/overview");
+          router.replace(`/dashboard/${user.user_metadata?.user_role === "creator" ? "creator" : "customer"}/overview`);
         }
       } else {
         setCheckingAuth(false);
@@ -150,7 +150,7 @@ export default function LoginPage() {
           const { error: insertError } = await supabase.from("profiles").insert({
             id: user.id,
             display_name: user.email?.split("@")[0] || "User",
-            user_role: "creator",
+            user_role: user.user_metadata?.user_role === "creator" ? "creator" : "customer",
             is_verified: false,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
@@ -160,16 +160,16 @@ export default function LoginPage() {
             console.error("Profile creation error:", insertError);
           }
           
-          router.push("/dashboard/creator/overview");
+          router.push(`/dashboard/${user.user_metadata?.user_role === "creator" ? "creator" : "customer"}/overview`);
           return;
         }
         
         // For other errors, default to creator
-        router.push("/dashboard/creator/overview");
+        router.push(`/dashboard/${user.user_metadata?.user_role === "creator" ? "creator" : "customer"}/overview`);
         return;
       }
 
-      const role = profileData?.user_role || "creator";
+      const role = ["customer", "creator", "admin"].includes(profileData?.user_role) ? profileData.user_role : "customer";
       router.push(`/dashboard/${role}/overview`);
     } catch (err) {
       console.error("Login error:", err);
