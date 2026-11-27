@@ -1,73 +1,118 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
+import { Bricolage_Grotesque } from "next/font/google";
+import { ArrowRight } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Sparkles, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+
+// three.js needs the browser, so the canvas is not server rendered
+const StoreHeaderScene = dynamic(() => import("./store-header-scene"), { ssr: false });
+const display = Bricolage_Grotesque({ subsets: ["latin"] });
+
+// The dot colour matches what lights up in the 3D scene
+const STATS = [
+  { key: "products", value: "Curated", label: "Product selection", dot: "#ef8aa3" },
+  { key: "creators", value: "Original", label: "Independent creators", dot: "#f6efe6" },
+  { key: "rating", value: "Thoughtful", label: "Made with purpose", dot: "#f4b95a" },
+];
 
 export function StoreHeader() {
+  // Which stat is hovered or focused. The scene reads it every frame,
+  // so setting it never re-renders React.
+  const focus = useRef(null);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const set = (key) => {
+    clearTimeout(timer.current);
+    focus.current = key;
+  };
+  const statHandlers = (key) => ({
+    onPointerEnter: (e) => e.pointerType === "mouse" && set(key),
+    onPointerLeave: (e) => e.pointerType === "mouse" && set(null),
+    onFocus: () => set(key),
+    onBlur: () => set(null),
+    // touch: highlight for a moment after a tap
+    onPointerDown: (e) => {
+      if (e.pointerType === "mouse") return;
+      set(key);
+      timer.current = setTimeout(() => (focus.current = null), 2500);
+    },
+  });
+
   return (
-    <div className=" mb-20 text-center">
-      
-      <div className="relative">
-        {/* Badge */}
-        <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-rose-100/80 to-amber-100/80 px-4 py-1.5 text-sm font-medium text-rose-900 backdrop-blur-sm">
-          <Sparkles className="h-4 w-4" />
-          <span>Featured Collection</span>
-        </div>
+    <section
+      aria-labelledby="store-title"
+      className="relative isolate mb-20 overflow-hidden rounded-3xl bg-[#1a1220] text-[#f6efe6] ring-1 ring-white/10"
+    >
+      {/* 3D scene */}
+      <div className="absolute inset-0" aria-hidden>
+        <StoreHeaderScene focus={focus} />
+      </div>
 
-        {/* Avatar with enhanced animations */}
-        <div className="relative mx-auto mb-8 inline-flex group">
-          <div className="absolute -inset-2 rounded-full bg-gradient-to-r from-rose-300 via-purple-300 to-amber-300 opacity-75 blur-lg group-hover:opacity-100 transition-opacity duration-500 animate-pulse"></div>
-          <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-rose-400 to-amber-400 opacity-20 blur-xl group-hover:opacity-40 transition-opacity duration-500"></div>
-          <Avatar className="relative h-32 w-32 border-4 border-white shadow-2xl transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3">
-            <AvatarFallback className="text-4xl font-bold bg-gradient-to-br from-rose-100 to-amber-100 text-rose-900">
-              CS
-            </AvatarFallback>
-          </Avatar>
-          
-          {/* Decorative ring */}
-          <div className="absolute -inset-3 rounded-full border-2 border-dashed border-rose-200/50 opacity-0 group-hover:opacity-100 transition-all duration-500 animate-spin-slow"></div>
-        </div>
+      {/* keeps the text readable over the scene */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-[#1a1220] via-[#1a1220]/60 to-transparent lg:bg-gradient-to-r lg:from-[#1a1220] lg:via-[#1a1220]/60 lg:to-transparent lg:[mask-image:linear-gradient(to_right,black_45%,transparent_75%)]"
+      />
 
-        {/* Title with gradient and animation */}
-        <h1 className="mb-4 bg-gradient-to-r from-rose-900 via-gray-900 to-amber-900 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent sm:text-5xl md:text-6xl lg:text-7xl animate-gradient">
-          Creator Studio
-        </h1>
-        
-        {/* Subtitle */}
-        <p className="mx-auto max-w-2xl px-4 text-base text-gray-600 sm:text-lg md:text-xl">
-          A premium collection of thoughtfully crafted tools
-          <br className="hidden sm:block" />
-          <span className="bg-gradient-to-r from-rose-600 to-amber-600 bg-clip-text text-transparent font-medium">
-            and products for modern creators.
-          </span>
-        </p>
-
-        {/* CTA Buttons - responsive layout */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 px-4">
-          <Button className="group bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 px-8 py-6 text-base rounded-full">
-            Explore Collection
-            <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </Button>
-          <Button variant="outline" className="border-2 border-gray-200 hover:border-rose-300 hover:bg-rose-50/50 transition-all duration-300 px-8 py-6 text-base rounded-full">
-            Learn More
-          </Button>
-        </div>
-
-        {/* Stats - hidden on mobile, shown on larger screens */}
-        <div className="mt-12 hidden grid-cols-3 gap-8 md:grid max-w-md mx-auto">
-          <div className="border-r border-gray-200 pr-8">
-            <div className="text-2xl font-bold text-gray-900">50+</div>
-            <div className="text-sm text-gray-500">Products</div>
+      <div className="relative z-10 flex min-h-[640px] flex-col justify-end gap-8 p-6 sm:p-10 lg:min-h-[700px] lg:justify-center lg:p-16">
+        <div className="flex max-w-xl flex-col items-start gap-6">
+          <div className="flex items-center gap-3">
+            <Avatar className="size-10 border border-white/25">
+              <AvatarFallback className="bg-[#f4b95a] font-semibold text-[#1a1220]">CS</AvatarFallback>
+            </Avatar>
+            <span className="text-sm text-[#f6efe6]/75">Featured collection</span>
           </div>
-          <div className="border-r border-gray-200 pr-8">
-            <div className="text-2xl font-bold text-gray-900">10K</div>
-            <div className="text-sm text-gray-500">Creators</div>
+
+          <h1
+            id="store-title"
+            className={`${display.className} text-5xl font-bold leading-[0.95] tracking-tight sm:text-6xl lg:text-8xl`}
+          >
+            Creator
+            <br />
+            Studio
+          </h1>
+
+          <p className="max-w-md text-base text-[#f6efe6]/75 sm:text-lg">
+            A premium collection of thoughtfully crafted tools and products for modern creators.
+          </p>
+
+          <div className="flex flex-wrap gap-3">
+            <a
+              href="#product-collection"
+              className="group inline-flex h-12 items-center rounded-full bg-[#f6efe6] px-7 text-base font-semibold text-[#1a1220] transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4b95a]"
+            >
+              Explore collection
+              <ArrowRight className="ml-2 size-4 transition-transform group-hover:translate-x-1" />
+            </a>
+            <a
+              href="#store-footer"
+              className="inline-flex h-12 items-center rounded-full border border-white/25 bg-transparent px-7 text-base font-semibold text-[#f6efe6] transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4b95a]"
+            >
+              Learn more
+            </a>
           </div>
-          <div>
-            <div className="text-2xl font-bold text-gray-900">4.9★</div>
-            <div className="text-sm text-gray-500">Rating</div>
+
+          <div role="group" aria-label="Studio highlights" className="-ml-3 mt-2 flex flex-wrap gap-x-2 gap-y-1">
+            {STATS.map((s) => (
+              <button
+                key={s.key}
+                type="button"
+                {...statHandlers(s.key)}
+                className="rounded-xl px-3 py-2 text-left transition-colors hover:bg-white/10 focus-visible:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4b95a]"
+              >
+                <span className={`${display.className} flex items-center gap-2 text-2xl font-semibold`}>
+                  <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: s.dot }} />
+                  {s.value}
+                </span>
+                <span className="text-sm text-[#f6efe6]/60">{s.label}</span>
+              </button>
+            ))}
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

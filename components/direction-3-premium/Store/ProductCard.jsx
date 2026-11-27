@@ -115,8 +115,8 @@ function ProductCardImage({ product, shouldHideWishlist }) {
     <>
       <div className="relative aspect-[4/3] overflow-hidden bg-gray-50">
         <Image
-          src={product.image}
-          alt={product.name}
+          src={product.image || "/placeholder-product.svg"}
+          alt={product.name || "Store product"}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"

@@ -2,7 +2,7 @@
 // Default page when user visits /dashboard/[role] without a specific tab
 // Automatically redirects to the overview tab
 
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 export async function generateStaticParams() {
   return [

@@ -1,27 +1,31 @@
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { ArrowRight, Sparkles } from "lucide-react";
 
 export function FooterCTA() {
   return (
-    <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-gray-900 to-gray-800 p-6 sm:p-8 lg:p-12 text-center">
-      <h4 className="mb-3 sm:mb-4 text-xl sm:text-2xl lg:text-3xl font-bold text-white">
-        Join 5,000+ Creators
-      </h4>
-      <p className="mb-6 sm:mb-8 text-sm sm:text-base text-gray-300 px-2 sm:px-0">
-        Get early access to new products and exclusive discounts
-      </p>
-      <div className="flex flex-col sm:flex-row max-w-md gap-3 sm:gap-4 mx-auto">
-        <input
-          type="email"
-          placeholder="Enter your email"
-          className="flex-1 rounded-full border-0 bg-white/10 px-4 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base text-white placeholder-gray-400 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-white/30 transition-all duration-200"
-        />
-        <Button 
-          size="lg" 
-          className="rounded-full bg-gray-100 text-gray-900 hover:bg-white hover:text-black px-6 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base font-medium whitespace-nowrap"
+    <section
+      id="store-footer"
+      className="relative isolate overflow-hidden rounded-2xl bg-[#1a1220] px-6 py-10 text-center text-[#f6efe6] shadow-[0_24px_70px_-35px_rgba(26,18,32,0.7)] sm:rounded-3xl sm:px-10 sm:py-14 lg:px-16"
+    >
+      <div aria-hidden className="pointer-events-none absolute -right-16 -top-28 -z-10 size-72 rounded-full bg-[#f4b95a]/15 blur-3xl" />
+      <div className="mx-auto flex max-w-2xl flex-col items-center">
+        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium tracking-wide text-[#f4d7a0]">
+          <Sparkles className="size-3.5" /> MADE FOR THE CREATIVE MIND
+        </span>
+        <h2 className="mb-3 text-2xl font-semibold tracking-tight sm:text-3xl lg:text-4xl">
+          Find your next favourite thing.
+        </h2>
+        <p className="mb-7 max-w-lg text-sm leading-6 text-[#f6efe6]/65 sm:text-base">
+          Discover thoughtful products from independent creators and make something great happen.
+        </p>
+        <Link
+          href="/auth/signup"
+          className="group inline-flex h-12 items-center justify-center rounded-full bg-[#f6efe6] px-7 text-sm font-semibold text-[#1a1220] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f4b95a]"
         >
-          Subscribe
-        </Button>
+          Join Creator Studio
+          <ArrowRight className="ml-2 size-4 transition-transform group-hover:translate-x-1" />
+        </Link>
       </div>
-    </div>
+    </section>
   );
 }

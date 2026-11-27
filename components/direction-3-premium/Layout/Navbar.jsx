@@ -96,16 +96,16 @@ export default function Navbar() {
   const shouldHideCart = profile?.user_role === 'creator' || profile?.user_role === 'admin';
 
   return (
-    <nav className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-xl border-b border-stone-200/60 shadow-sm">
+    <nav className="sticky top-0 z-50 w-full bg-white/70 backdrop-blur-xl border-b border-stone-200/60 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* ── Logo ── */}
           <Link href="/" className="flex items-center gap-2 group">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center shadow-md shadow-rose-200 group-hover:scale-105 transition-transform">
-              <span className="text-white text-sm font-bold">S</span>
+              <span className="text-white text-sm font-bold">CS</span>
             </div>
             <span className="font-semibold text-stone-900 text-lg tracking-tight">
-              Store
+              Creator Studio
             </span>
           </Link>
 

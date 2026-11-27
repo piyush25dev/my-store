@@ -42,7 +42,7 @@ export function ProductCollection({ products, getProductLink }) {
   };
 
   return (
-    <section ref={sectionRef} className="mb-20 scroll-mt-20">
+    <section id="product-collection" ref={sectionRef} className="mb-20 scroll-mt-24">
       <CollectionHeader 
         count={products.length}
         currentPage={currentPage}

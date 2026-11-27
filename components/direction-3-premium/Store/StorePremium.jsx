@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
 import { BackgroundDecorations } from "./BackgroundDecorations";
 import { StoreHeader } from "./StoreHeader";
 import { FeaturedProduct } from "./FeaturedProduct";
@@ -9,7 +8,6 @@ import { ProductCollection } from "./ProductCollection";
 import { FooterCTA } from "./FooterCTA";
 
 export default function StorePremium() {
-  const pathname = usePathname();
   const [featured, setFeatured] = useState(null);
   const [collection, setCollection] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -58,13 +56,19 @@ export default function StorePremium() {
       id: apiProduct.id,
       name: apiProduct.name,
       tagline: apiProduct.short_description || apiProduct.description?.substring(0, 100),
-      price: (apiProduct.price / 100).toLocaleString('en-IN'),
-      originalPrice: apiProduct.original_price 
-        ? (apiProduct.original_price / 100).toLocaleString('en-IN') 
+      // Product prices are stored as rupee amounts in the products table.
+      price: Number(apiProduct.price || 0).toLocaleString('en-IN'),
+      originalPrice: apiProduct.original_price != null
+        ? Number(apiProduct.original_price).toLocaleString('en-IN')
         : null,
-      image: apiProduct.product_images?.[0]?.image_url,
-      type: apiProduct.category?.name || 'Product',
-      in_stock: apiProduct.in_stock || false,
+      image: apiProduct.product_images?.find((image) => image.is_primary)?.image_url
+        || apiProduct.product_images?.[0]?.image_url
+        || apiProduct.image_url
+        || '/placeholder-product.svg',
+      type: apiProduct.category?.name || apiProduct.type || 'Product',
+      in_stock: typeof apiProduct.in_stock === 'boolean'
+        ? apiProduct.in_stock
+        : (apiProduct.type !== 'physical' || Number(apiProduct.stock_quantity || 0) > 0),
       featured: apiProduct.featured || false,
       slug: apiProduct.slug,
       description: apiProduct.description,
@@ -117,11 +121,13 @@ export default function StorePremium() {
       <BackgroundDecorations />
 
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <StoreHeader />
+        <StoreHeader /> 
+
+        {/* <HeroSection/> */}
         
-        <FeaturedProduct 
-          product={featured} 
-          getProductLink={getProductLink} 
+        <FeaturedProduct
+          product={featured}
+          getProductLink={getProductLink}
         />
         
         <ProductCollection 

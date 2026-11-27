@@ -4,10 +4,10 @@ import { createClient } from '@supabase/supabase-js';
 export async function GET(request) {
   try {
     const authHeader = request.headers.get('authorization');
-    
+
     if (!authHeader?.startsWith('Bearer ')) {
       return Response.json(
-        { error: 'Missing or invalid authorization header' }, 
+        { error: 'Missing or invalid authorization header' },
         { status: 401 }
       );
     }
@@ -27,10 +27,10 @@ export async function GET(request) {
     );
 
     const { data: { user }, error: userError } = await supabase.auth.getUser();
-    
+
     if (userError || !user) {
       return Response.json(
-        { error: 'Unauthorized: Invalid or expired token' }, 
+        { error: 'Unauthorized: Invalid or expired token' },
         { status: 401 }
       );
     }
@@ -45,7 +45,13 @@ export async function GET(request) {
         products (
           id,
           name,
-          price
+          price,
+          product_images (
+        id,
+        alt_text,
+        image_url,
+        is_primary
+      )
         )
       `)
       .eq('user_id', user.id)
@@ -61,7 +67,7 @@ export async function GET(request) {
   } catch (error) {
     console.error('GET /api/wishlist error:', error);
     return Response.json(
-      { error: error.message || 'Failed to fetch wishlist' }, 
+      { error: error.message || 'Failed to fetch wishlist' },
       { status: 500 }
     );
   }
