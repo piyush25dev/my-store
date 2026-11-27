@@ -3,15 +3,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Heart, Star, Loader2 } from "lucide-react";
-import { useWishlist } from "@/lib/hooks/useWishlist";
 import { getAccessToken } from "@/lib/utils/getAccessToken";
-import { supabase } from "@/lib/supabase";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,7 +21,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-export function FeaturedProduct({ product, getProductLink }) {
+export function FeaturedProduct({ product, getProductLink, userRole, wishlistState }) {
   if (!product) return null;
 
   return (
@@ -45,7 +43,7 @@ export function FeaturedProduct({ product, getProductLink }) {
         <CardContent className="p-0">
           <div className="grid gap-8 md:grid-cols-2 pt-6">
             <ProductImage product={product} />
-            <ProductDetails product={product} getProductLink={getProductLink} />
+            <ProductDetails product={product} getProductLink={getProductLink} userRole={userRole} wishlistState={wishlistState} />
           </div>
         </CardContent>
       </Card>
@@ -70,53 +68,12 @@ function ProductImage({ product }) {
   );
 }
 
-function ProductDetails({ product, getProductLink }) {
+function ProductDetails({ product, getProductLink, userRole, wishlistState }) {
   const router = useRouter();
-  const { wishlist, add, remove, isInWishlist } = useWishlist();
+  const { wishlist = [], add, remove } = wishlistState || {};
   const [saving, setSaving] = useState(false);
   const [showLoginDialog, setShowLoginDialog] = useState(false);
-  const [userRole, setUserRole] = useState(null);
-  const [loadingRole, setLoadingRole] = useState(true);
-
-  // Fetch user role
-  useEffect(() => {
-    const fetchUserRole = async () => {
-      try {
-        setLoadingRole(true);
-        const {
-          data: { user },
-          error: userError,
-        } = await supabase.auth.getUser();
-
-        if (userError || !user) {
-          setUserRole(null);
-          return;
-        }
-
-        const { data: profileData, error: profileError } = await supabase
-          .from("profiles")
-          .select("user_role")
-          .eq("id", user.id)
-          .single();
-
-        if (profileError) {
-          console.error("Error fetching user role:", profileError);
-          setUserRole(null);
-          return;
-        }
-
-        setUserRole(profileData?.user_role || null);
-      } catch (err) {
-        console.error("Error in fetchUserRole:", err);
-        setUserRole(null);
-      } finally {
-        setLoadingRole(false);
-      }
-    };
-
-    fetchUserRole();
-  }, []);
-
+  const loadingRole = userRole === undefined;
   const saved = wishlist.some(
     (item) => String(item.product_id) === String(product.id),
   );

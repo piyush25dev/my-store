@@ -6,11 +6,9 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Heart, Share2, Loader2, Copy, Check, Twitter, Linkedin, Mail, Sparkles } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useWishlist } from "@/lib/hooks/useWishlist";
 import { getAccessToken } from "@/lib/utils/getAccessToken";
-import { supabase } from "@/lib/supabase";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,36 +28,15 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-export function ProductCard({ product, getProductLink }) {
-  const [userRole, setUserRole] = useState(null);
-
-  useEffect(() => {
-    const fetchUserRole = async () => {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) return;
-        
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("user_role")
-          .eq("id", user.id)
-          .single();
-        
-        setUserRole(profile?.user_role || null);
-      } catch (err) {
-        console.error("Error fetching user role:", err);
-      }
-    };
-    fetchUserRole();
-  }, []);
-
+export function ProductCard({ product, getProductLink, userRole, wishlistState }) {
   const shouldHideWishlist = userRole === 'creator' || userRole === 'admin';
 
   return (
     <div className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 overflow-hidden border border-gray-100/50 hover:border-gray-200/80">
       <ProductCardImage 
         product={product} 
-        shouldHideWishlist={shouldHideWishlist} 
+        shouldHideWishlist={shouldHideWishlist}
+        wishlistState={wishlistState}
       />
       
       <div className="p-5">
@@ -75,9 +52,9 @@ export function ProductCard({ product, getProductLink }) {
   );
 }
 
-function ProductCardImage({ product, shouldHideWishlist }) {
+function ProductCardImage({ product, shouldHideWishlist, wishlistState }) {
   const router = useRouter();
-  const { wishlist, add, remove, isInWishlist } = useWishlist();
+  const { wishlist = [], add, remove, isInWishlist = () => false } = wishlistState || {};
   const [saving, setSaving] = useState(false);
   const [showLoginDialog, setShowLoginDialog] = useState(false);
 

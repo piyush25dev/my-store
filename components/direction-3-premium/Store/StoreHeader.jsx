@@ -1,13 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Bricolage_Grotesque } from "next/font/google";
 import { ArrowRight } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 // three.js needs the browser, so the canvas is not server rendered
-const StoreHeaderScene = dynamic(() => import("./store-header-scene"), { ssr: false });
+const StoreHeaderScene = dynamic(() => import("./store-header-scene"), {
+  ssr: false,
+  loading: () => null,
+});
 const display = Bricolage_Grotesque({ subsets: ["latin"] });
 
 // The dot colour matches what lights up in the 3D scene
@@ -21,6 +24,30 @@ export function StoreHeader() {
   // Which stat is hovered or focused. The scene reads it every frame,
   // so setting it never re-renders React.
   const focus = useRef(null);
+  const [enableScene, setEnableScene] = useState(false);
+
+  // The 3D scene is decorative. Keep it out of the critical rendering path,
+  // and skip it on small/touch devices where it costs more than it adds.
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const smallScreen = window.matchMedia("(max-width: 767px), (pointer: coarse)").matches;
+    if (reduceMotion || smallScreen) return;
+
+    let idleId;
+    let timerId;
+    const start = () => setEnableScene(true);
+
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(start, { timeout: 2500 });
+    } else {
+      timerId = window.setTimeout(start, 1200);
+    }
+
+    return () => {
+      if (idleId && "cancelIdleCallback" in window) window.cancelIdleCallback(idleId);
+      if (timerId) window.clearTimeout(timerId);
+    };
+  }, []);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -48,7 +75,7 @@ export function StoreHeader() {
     >
       {/* 3D scene */}
       <div className="absolute inset-0" aria-hidden>
-        <StoreHeaderScene focus={focus} />
+        {enableScene ? <StoreHeaderScene focus={focus} /> : null}
       </div>
 
       {/* keeps the text readable over the scene */}

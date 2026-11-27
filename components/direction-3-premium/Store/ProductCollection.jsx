@@ -16,7 +16,7 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 
-export function ProductCollection({ products, getProductLink }) {
+export function ProductCollection({ products, getProductLink, userRole, wishlistState }) {
   const [currentPage, setCurrentPage] = useState(1);
   const sectionRef = useRef(null);
   const itemsPerPage = 6;
@@ -65,6 +65,8 @@ export function ProductCollection({ products, getProductLink }) {
                 <ProductCard 
                   product={product} 
                   getProductLink={getProductLink}
+                  userRole={userRole}
+                  wishlistState={wishlistState}
                 />
               </div>
             ))}

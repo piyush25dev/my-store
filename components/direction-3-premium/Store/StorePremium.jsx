@@ -6,34 +6,63 @@ import { StoreHeader } from "./StoreHeader";
 import { FeaturedProduct } from "./FeaturedProduct";
 import { ProductCollection } from "./ProductCollection";
 import { FooterCTA } from "./FooterCTA";
+import { useWishlist } from "@/lib/hooks/useWishlist";
+import { supabase } from "@/lib/supabase";
 
 export default function StorePremium() {
   const [featured, setFeatured] = useState(null);
   const [collection, setCollection] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [userRole, setUserRole] = useState(undefined);
+  const wishlistState = useWishlist();
+
+  useEffect(() => {
+    let active = true;
+    const loadRole = async () => {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        const user = session?.user;
+        if (!user) {
+          if (active) setUserRole(null);
+          return;
+        }
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("user_role")
+          .eq("id", user.id)
+          .maybeSingle();
+        if (active) setUserRole(profile?.user_role || user.user_metadata?.user_role || null);
+      } catch (err) {
+        console.warn("Unable to load storefront role:", err);
+      }
+    };
+    loadRole();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
         
-        // Fetch featured product
-        const featuredRes = await fetch('/api/products?featured=true');
+        // Load featured and collection products concurrently to reduce wait time.
+        const [featuredRes, collectionRes] = await Promise.all([
+          fetch('/api/products?featured=true'),
+          fetch('/api/products?featured=false&limit=20'),
+        ]);
         if (!featuredRes.ok) throw new Error('Failed to fetch featured product');
-        const featuredData = await featuredRes.json();
-        
-        // Transform API data to match the expected product format
-        const featuredProduct = featuredData.products?.[0] 
-          ? transformProduct(featuredData.products[0]) 
+        if (!collectionRes.ok) throw new Error('Failed to fetch collection');
+        const [featuredData, collectionData] = await Promise.all([
+          featuredRes.json(),
+          collectionRes.json(),
+        ]);
+
+        const featuredProduct = featuredData.products?.[0]
+          ? transformProduct(featuredData.products[0])
           : null;
         setFeatured(featuredProduct);
 
-        // Fetch collection (non-featured products)
-        const collectionRes = await fetch('/api/products?featured=false&limit=20');
-        if (!collectionRes.ok) throw new Error('Failed to fetch collection');
-        const collectionData = await collectionRes.json();
-        
         // Transform collection data
         const transformedCollection = (collectionData.products || [])
           .map(transformProduct);
@@ -56,10 +85,11 @@ export default function StorePremium() {
       id: apiProduct.id,
       name: apiProduct.name,
       tagline: apiProduct.short_description || apiProduct.description?.substring(0, 100),
-      // Product prices are stored as rupee amounts in the products table.
-      price: Number(apiProduct.price || 0).toLocaleString('en-IN'),
+      // Product prices are stored in paise (smallest INR unit) in Supabase.
+      // Convert to rupees once at the storefront boundary.
+      price: Number(apiProduct.price || 0) / 100,
       originalPrice: apiProduct.original_price != null
-        ? Number(apiProduct.original_price).toLocaleString('en-IN')
+        ? Number(apiProduct.original_price) / 100
         : null,
       image: apiProduct.product_images?.find((image) => image.is_primary)?.image_url
         || apiProduct.product_images?.[0]?.image_url
@@ -128,11 +158,15 @@ export default function StorePremium() {
         <FeaturedProduct
           product={featured}
           getProductLink={getProductLink}
+          userRole={userRole}
+          wishlistState={wishlistState}
         />
         
         <ProductCollection 
           products={collection} 
-          getProductLink={getProductLink} 
+          getProductLink={getProductLink}
+          userRole={userRole}
+          wishlistState={wishlistState}
         />
         
         <FooterCTA />

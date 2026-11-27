@@ -13,8 +13,8 @@ const ST = Math.sin(TILT);
 const D = THREE.MathUtils.damp;
 
 const PALETTE = ["#ef8aa3", "#f4b95a", "#f6efe6", "#a98bd6"]; // rose, amber, cream, lilac
-const PRODUCT_COUNT = 50; // matches "50+ Products"
-const STAR_COUNT = 10000; // matches "10K Creators"
+const PRODUCT_COUNT = 24; // matches "50+ Products"
+const STAR_COUNT = 1600; // matches "10K Creators"
 
 function mulberry32(a) {
   return () => {
@@ -318,12 +318,12 @@ export default function StoreHeaderScene({ focus }) {
         dpr={[1, 1.75]}
         frameloop={visible ? "always" : "never"}
         camera={{ position: [0, 0, 9], fov: 40 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}
       >
         <PointerTracker pointer={pointer} />
         <Rig focus={focus} pointer={pointer} rm={rm} />
         {/* Built from light panels, so nothing is downloaded from a CDN */}
-        <Environment resolution={256} frames={1}>
+        <Environment resolution={128} frames={1}>
           <Lightformer form="rect" intensity={4} color="#ffe2c0" position={[-5, 3, -2]} scale={[8, 3, 1]} />
           <Lightformer form="rect" intensity={3} color="#ff9db5" position={[5, -2, 3]} scale={[6, 3, 1]} />
           <Lightformer form="ring" intensity={2} color="#ffffff" position={[0, 5, 5]} scale={4} />
