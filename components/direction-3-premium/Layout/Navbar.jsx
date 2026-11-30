@@ -1,277 +1,292 @@
+
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  LogOut,
+  LayoutDashboard,
+  ChevronDown,
+  ShoppingBag,
+} from "lucide-react";
+
 import { supabase } from "@/lib/supabase";
-import { LogOut, LayoutDashboard, ChevronDown, User } from "lucide-react";
-import Image from "next/image";
+import { useSession } from "@/lib/hooks/useSession";
 import { useCart } from "@/lib/hooks/useCart";
-import { ShoppingCart } from "lucide-react";
+
+function Avatar({ profile, initials, size = 32 }) {
+  if (profile?.avatar_url) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={profile.avatar_url}
+        alt="Profile"
+        width={size}
+        height={size}
+        className="shrink-0 rounded-full object-cover"
+        style={{ width: size, height: size }}
+      />
+    );
+  }
+
+  return (
+    <span
+      className="grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-rose-400 to-pink-600 text-xs font-semibold text-white"
+      style={{ width: size, height: size }}
+    >
+      {initials}
+    </span>
+  );
+}
+
+const navigationLinks = [
+  ["Shop", "/#collection"],
+  ["Featured", "/#featured"],
+];
 
 export default function Navbar() {
   const router = useRouter();
-  const [user, setUser] = useState(null);
-  const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef(null);
+  const pathname = usePathname();
+
+  const { user, profile, role, loading, isShopper } = useSession();
   const { itemCount } = useCart();
 
-  const fetchProfile = async (userId) => {
-    const { data } = await supabase
-      .from("profiles")
-      .select("display_name, user_role, avatar_url")
-      .eq("id", userId)
-      .single();
-    if (data) setProfile(data);
-  };
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef(null);
 
-  // ── Fetch session + profile ──────────────────────────────────────────────
+  // Close dropdown on outside click and Escape
   useEffect(() => {
-    const init = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (session?.user) {
-        setUser(session.user);
-        fetchProfile(session.user.id);
+    const onDown = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setOpen(false);
       }
-      setLoading(false);
     };
 
-    init();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (session?.user) {
-        setUser(session.user);
-        fetchProfile(session.user.id);
-      } else {
-        setUser(null);
-        setProfile(null);
-      }
-    });
-
-    return () => subscription?.unsubscribe();
-  }, []);
-
-  // ── Close dropdown on outside click ─────────────────────────────────────
-  useEffect(() => {
-    const handleOutsideClick = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setDropdownOpen(false);
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
+
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
 
-  // ── Logout ───────────────────────────────────────────────────────────────
+  // Close dropdown after route changes
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
-    setProfile(null);
-    setDropdownOpen(false);
+    setOpen(false);
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      console.error("Logout failed:", error.message);
+      return;
+    }
+
     router.push("/");
   };
 
-  // ── Dashboard URL ────────────────────────────────────────────────────────
-  const dashboardUrl = `/dashboard/${profile?.user_role || "customer"}/overview`;
-
-  // ── Avatar initials ──────────────────────────────────────────────────────
   const name = profile?.display_name || "";
 
   const initials = name
     ? name
         .split(" ")
-        .map((n) => n?.[0] || "")
+        .map((n) => n[0] || "")
         .join("")
         .toUpperCase()
         .slice(0, 2)
-    : (user?.email?.[0]?.toUpperCase() ?? "?");
+    : user?.email?.[0]?.toUpperCase() ?? "?";
 
-  // ── Check if user is creator or admin ────────────────────────────────────
-  const shouldHideCart = profile?.user_role === 'creator' || profile?.user_role === 'admin';
+  const dashboardUrl = `/dashboard/${role || "customer"}/overview`;
+  const inDashboard = pathname?.startsWith("/dashboard");
+
+  const NavLinks = ({ mobile = false }) => (
+    <nav
+      aria-label={mobile ? "Mobile navigation" : "Primary navigation"}
+      className={
+        mobile
+          ? "flex items-center justify-center gap-3"
+          : "hidden items-center gap-1 md:flex"
+      }
+    >
+      {navigationLinks.map(([label, href]) => (
+        <Link
+          key={label}
+          href={href}
+          className="hidden rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:block"
+        >
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
 
   return (
-    <nav className="sticky top-0 z-50 w-full bg-white/70 backdrop-blur-xl border-b border-stone-200/60 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* ── Logo ── */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center shadow-md shadow-rose-200 group-hover:scale-105 transition-transform">
-              <span className="text-white text-sm font-bold">CS</span>
-            </div>
-            <span className="font-semibold text-stone-900 text-lg tracking-tight">
-              Creator Studio
+    <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/90 shadow-sm backdrop-blur-xl">
+
+      {/* Main navbar */}
+      <div className="container-page flex h-16 items-center justify-between gap-2 sm:gap-4">
+
+        {/* Logo */}
+        <Link
+          href="/"
+          className="group flex min-w-0 shrink items-center gap-2 sm:gap-2.5"
+          aria-label="Creator Studio home"
+        >
+          <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 shadow-glow transition-transform group-hover:scale-105 group-hover:-rotate-3 sm:size-9">
+            <span className="font-display text-base font-bold text-white">
+              C
             </span>
-          </Link>
+          </span>
 
-          {/* ── Nav Links ── */}
-          {/* <div className="hidden md:flex items-center gap-6">
-            <Link
-              href="/store"
-              className="text-sm text-stone-600 hover:text-stone-900 transition-colors font-medium"
-            >
-              Browse
-            </Link>
-            <Link
-              href="/store?type=digital"
-              className="text-sm text-stone-600 hover:text-stone-900 transition-colors font-medium"
-            >
-              Digital
-            </Link>
-            <Link
-              href="/store?type=physical"
-              className="text-sm text-stone-600 hover:text-stone-900 transition-colors font-medium"
-            >
-              Physical
-            </Link>
-          </div> */}
+          <span className="truncate font-display text-base font-bold tracking-tight sm:text-lg">
+            Creator<span className="text-brand">Studio</span>
+          </span>
+        </Link>
 
-          {/* ── Auth Section ── */}
-          <div className="flex items-center gap-3">
-            {loading ? (
-              // skeleton
-              <div className="w-9 h-9 rounded-full bg-stone-100 animate-pulse" />
-            ) : user ? (
-              // ── Logged in ──
-              <>
-                <div className="relative" ref={dropdownRef}>
-                  <button
-                    onClick={() => setDropdownOpen((prev) => !prev)}
-                    className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-stone-100 transition-colors group"
+        {/* Desktop navigation */}
+        <NavLinks />
+
+        {/* Right side actions */}
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+
+          {loading ? (
+            <div
+              className="skeleton size-9 rounded-full"
+              aria-hidden="true"
+            />
+          ) : user ? (
+            <>
+              {/* Cart */}
+              {isShopper && (
+                <Link
+                  href="/cart"
+                  aria-label={`Cart${itemCount ? `, ${itemCount} items` : ""}`}
+                  className="relative grid size-9 place-items-center rounded-full text-foreground transition hover:bg-secondary sm:size-10"
+                >
+                  <ShoppingBag className="size-[19px] sm:size-5" />
+
+                  {itemCount > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 grid min-w-[18px] place-items-center rounded-full bg-brand px-1 text-[10px] font-bold leading-[18px] text-white shadow-glow">
+                      {itemCount > 9 ? "9+" : itemCount}
+                    </span>
+                  )}
+                </Link>
+              )}
+
+              {/* Profile dropdown */}
+              <div className="relative" ref={menuRef}>
+                <button
+                  type="button"
+                  onClick={() => setOpen((o) => !o)}
+                  aria-label="Open account menu"
+                  aria-haspopup="menu"
+                  aria-expanded={open}
+                  className="flex items-center gap-1 rounded-full py-1 pl-0.5 pr-1.5 transition hover:bg-secondary sm:gap-1.5 sm:pr-2"
+                >
+                  <Avatar profile={profile} initials={initials} />
+
+                  <ChevronDown
+                    className={`size-3.5 text-muted-foreground transition-transform ${
+                      open ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {open && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 top-full z-[60] mt-2 w-[min(16rem,calc(100vw-1.5rem))] animate-in fade-in slide-in-from-top-2 overflow-hidden rounded-2xl border border-border bg-popover shadow-lift duration-150"
                   >
-                    {/* Avatar */}
-                    {profile?.avatar_url ? (
-                      <Image
-                        src={profile.avatar_url}
-                        alt="avatar"
-                        width={32}
-                        height={32}
-                        className="rounded-full object-cover"
+                    {/* Profile information */}
+                    <div className="flex items-center gap-3 border-b border-border px-4 py-3.5">
+                      <Avatar
+                        profile={profile}
+                        initials={initials}
+                        size={38}
                       />
-                    ) : (
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center text-white text-xs font-semibold ring-2 ring-rose-200">
-                        {initials}
-                      </div>
-                    )}
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 text-stone-400 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}
-                    />
-                  </button>
 
-                  {/* ── Dropdown ── */}
-                  {dropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-60 bg-white rounded-2xl border border-stone-200/60 shadow-xl shadow-stone-200/40 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                      {/* User info */}
-                      <div className="px-4 py-3.5 border-b border-stone-100">
-                        <div className="flex items-center gap-3">
-                          {profile?.avatar_url ? (
-                            <Image
-                              src={profile.avatar_url}
-                              alt="avatar"
-                              width={32}
-                              height={32}
-                              className="w-8 h-8 rounded-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-rose-400 to-pink-500 flex items-center justify-center text-white text-xs font-semibold ring-2 ring-rose-200">
-                              {initials}
-                            </div>
-                          )}
-                          <div className="min-w-0">
-                            {profile?.display_name && (
-                              <p className="text-sm font-semibold text-stone-900 truncate">
-                                {profile.display_name}
-                              </p>
-                            )}
-                            {/* <p className="text-xs text-stone-500 truncate">
-                            {user.email}
-                          </p> */}
-                            {profile?.user_role && (
-                              <span className="inline-block mt-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200/60 capitalize">
-                                {profile.user_role}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold">
+                          {name || "Your account"}
+                        </p>
 
-                      {/* Menu items */}
-                      <div className="p-1.5">
-                        <Link
-                          href={dashboardUrl}
-                          onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 hover:bg-stone-50 hover:text-stone-900 transition-colors"
-                        >
-                          <LayoutDashboard className="w-4 h-4 text-stone-400" />
-                          Dashboard
-                          <span className="ml-auto text-xs text-stone-400 capitalize">
-                            {profile?.user_role || "customer"}
+                        <p className="truncate text-xs text-muted-foreground">
+                          {user.email}
+                        </p>
+
+                        {role && (
+                          <span className="mt-1 inline-block rounded-full bg-accent px-2 py-0.5 text-[10px] font-semibold capitalize text-accent-foreground">
+                            {role}
                           </span>
-                        </Link>
-
-                        {/* <Link
-                        href="/profile"
-                        onClick={() => setDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-stone-700 hover:bg-stone-50 hover:text-stone-900 transition-colors"
-                      >
-                        <User className="w-4 h-4 text-stone-400" />
-                        Profile
-                      </Link> */}
-
-                        <div className="my-1 border-t border-stone-100" />
-
-                        <button
-                          onClick={handleLogout}
-                          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm text-red-600 hover:bg-red-50 transition-colors"
-                        >
-                          <LogOut className="w-4 h-4" />
-                          Sign Out
-                        </button>
+                        )}
                       </div>
                     </div>
-                  )}
-                </div>
 
-                {/* ── Cart Button (only visible for customers, hidden for creators/admins) ── */}
-                {!shouldHideCart && (
-                  <Link
-                    href="/cart"
-                    className="relative p-2 text-stone-600 hover:text-stone-900 transition-colors"
-                  >
-                    <ShoppingCart className="w-5 h-5" />
-                    {itemCount > 0 && (
-                      <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">
-                        {itemCount > 9 ? "9+" : itemCount}
-                      </span>
-                    )}
-                  </Link>
+                    {/* Menu actions */}
+                    <div className="space-y-0.5 p-1.5">
+                      {!inDashboard && (
+                        <Link
+                          href={dashboardUrl}
+                          role="menuitem"
+                          onClick={() => setOpen(false)}
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition hover:bg-secondary"
+                        >
+                          <LayoutDashboard className="size-4 text-muted-foreground" />
+                          Dashboard
+                        </Link>
+                      )}
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleLogout}
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm text-red-600 transition hover:bg-red-50"
+                      >
+                        <LogOut className="size-4" />
+                        Sign out
+                      </button>
+                    </div>
+                  </div>
                 )}
-              </>
-            ) : (
-              // ── Logged out ──
-              <>
-                <Link
-                  href="/auth/login"
-                  className="text-sm font-medium text-stone-700 hover:text-stone-900 transition-colors px-3 py-1.5"
-                >
-                  Log in
-                </Link>
-                <Link
-                  href="/auth/signup"
-                  className="text-sm font-semibold text-white bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 px-4 py-2 rounded-full shadow-md shadow-rose-200 transition-all hover:shadow-rose-300 hover:scale-105"
-                >
-                  Sign up
-                </Link>
-              </>
-            )}
-          </div>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Login */}
+              <Link
+                href="/auth/login"
+                className="rounded-full px-2.5 py-2 text-xs font-medium transition hover:bg-secondary sm:px-4 sm:text-sm"
+              >
+                Log in
+              </Link>
+
+              {/* Signup */}
+              <Link
+                href="/auth/signup"
+                className="whitespace-nowrap rounded-full bg-ink px-3 py-2 text-xs font-semibold text-cream shadow-soft transition hover:bg-brand hover:shadow-glow sm:px-5 sm:py-2.5 sm:text-sm"
+              >
+                Sign up
+              </Link>
+            </>
+          )}
         </div>
       </div>
-    </nav>
+
+      {/* Mobile navigation */}
+      <div className="border-t border-border/50 px-3 py-1.5 md:hidden">
+        <NavLinks mobile />
+      </div>
+    </header>
   );
 }

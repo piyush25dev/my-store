@@ -89,7 +89,8 @@ export default function DashboardLayout({ children }) {
         // Profile still missing after retries — recover using auth metadata
         // (the trigger should have stored user_role there during signUp)
         const metaRole = user.user_metadata?.user_role;
-        const safeRole = ['customer', 'creator', 'admin'].includes(metaRole)
+        // user_metadata is editable by the user, so it must never grant 'admin'
+        const safeRole = ['customer', 'creator'].includes(metaRole)
           ? metaRole
           : 'customer';
 
@@ -168,12 +169,12 @@ export default function DashboardLayout({ children }) {
   // ── Loading ────────────────────────────────────────────────────────────────
   if (loading || userLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-[70vh] flex items-center justify-center">
         <div className="text-center">
           <div className="mb-4 flex justify-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
+            <div className="size-12 animate-spin rounded-full border-4 border-stone-200 border-t-brand" />
           </div>
-          <p className="text-gray-600 text-sm">
+          <p className="text-stone-600 text-sm">
             {userLoading && user ? 'Setting up your dashboard…' : 'Loading…'}
           </p>
         </div>

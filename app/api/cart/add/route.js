@@ -1,81 +1,55 @@
-import { getSupabaseForRequest } from "@/lib/supabase-server";
+import { getRequestContext, errorResponse, HttpError } from "@/lib/server/auth";
 
 export async function POST(request) {
   try {
-    const { supabase, user, error: authError } = await getSupabaseForRequest(request);
-    if (!user) return Response.json({ error: authError || 'Unauthorized' }, { status: 401 });
- 
+    const { user, supabase } = await getRequestContext(request);
+
     const { productId, quantity = 1, variantId = null } = await request.json();
- 
-    if (!productId || !Number.isSafeInteger(Number(quantity)) || Number(quantity) < 1 || Number(quantity) > 99) {
-      return Response.json(
-        { error: 'Invalid product or quantity' },
-        { status: 400 }
-      );
+    const qty = Number.parseInt(quantity, 10);
+
+    if (!productId || !Number.isInteger(qty) || qty < 1 || qty > 99) {
+      throw new HttpError("Invalid product or quantity", 400);
     }
- 
-    // Check if product exists
+
     const { data: product } = await supabase
-      .from('products')
-      .select('id')
-      .eq('id', productId)
-      .single();
- 
-    if (!product) {
-      return Response.json({ error: 'Product not found' }, { status: 404 });
-    }
- 
-    // Check if item already in cart
+      .from("products")
+      .select("id")
+      .eq("id", productId)
+      .eq("status", "published")
+      .maybeSingle();
+    if (!product) throw new HttpError("Product not found", 404);
+
+    // `.eq(col, null)` never matches NULL in PostgREST, so use `.is` for that case.
     let existingQuery = supabase
-      .from('cart_items')
-      .select('*')
-      .eq('user_id', user.id)
-      .eq('product_id', productId);
+      .from("cart_items")
+      .select("id, quantity")
+      .eq("user_id", user.id)
+      .eq("product_id", productId);
     existingQuery = variantId
-      ? existingQuery.eq('variant_id', variantId)
-      : existingQuery.is('variant_id', null);
-    const { data: existing, error: existingError } = await existingQuery.maybeSingle();
-    if (existingError) throw existingError;
- 
+      ? existingQuery.eq("variant_id", variantId)
+      : existingQuery.is("variant_id", null);
+    const { data: existing } = await existingQuery.maybeSingle();
+
     if (existing) {
-      if (existing.quantity + Number(quantity) > 99) {
-        return Response.json({ error: 'A maximum of 99 units is allowed per item' }, { status: 400 });
-      }
-      // Update quantity
       const { data, error } = await supabase
-        .from('cart_items')
-        .update({ quantity: existing.quantity + Number(quantity) })
-        .eq('id', existing.id)
-        .select();
- 
+        .from("cart_items")
+        .update({ quantity: Math.min(existing.quantity + qty, 99) })
+        .eq("id", existing.id)
+        .select()
+        .single();
       if (error) throw error;
-      return Response.json({ 
-        success: true, 
-        item: data[0],
-        message: 'Cart updated'
-      });
+      return Response.json({ success: true, item: data, message: "Cart updated" });
     }
- 
-    // Add new item
+
     const { data, error } = await supabase
-      .from('cart_items')
-      .insert([{
-        user_id: user.id,
-        product_id: productId,
-        variant_id: variantId,
-        quantity: Number(quantity),
-      }])
-      .select();
- 
+      .from("cart_items")
+      .insert({ user_id: user.id, product_id: productId, variant_id: variantId, quantity: qty })
+      .select()
+      .single();
     if (error) throw error;
- 
-    return Response.json({ 
-      success: true, 
-      item: data[0],
-      message: 'Added to cart'
-    });
+
+    return Response.json({ success: true, item: data, message: "Added to cart" });
   } catch (error) {
-    console.error('Add to cart error:', error);
-    return Response.json({ error: error.message }, { status: 500 });
+    return errorResponse(error, "Failed to add to cart");
   }
 }

@@ -9,7 +9,7 @@ import { Globe, EyeOff, Clock, XCircle } from "lucide-react";
 
 export const STATUS_STYLE = {
   published: "bg-emerald-100 text-emerald-700",
-  draft:     "bg-slate-100 text-slate-500",
+  draft:     "bg-stone-100 text-stone-500",
   pending:   "bg-amber-100 text-amber-700",
   rejected:  "bg-red-100 text-red-600",
 };
@@ -43,7 +43,7 @@ export const STATUS_OPTIONS = [
     value: "draft",
     label: "Draft",
     icon: EyeOff,
-    cls: "text-slate-500",
+    cls: "text-stone-500",
     description: "Saved, not submitted",
   },
 ];
@@ -74,7 +74,7 @@ export const INITIAL_FORM = {
 };
 
 export const inputCls =
-  "w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 bg-white";
+  "w-full px-3 py-2 border border-stone-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-stone-400 bg-white";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -111,12 +111,12 @@ export async function getToken() {
 export function Field({ label, required, hint, children }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-slate-700 mb-1.5">
+      <label className="block text-sm font-medium text-stone-700 mb-1.5">
         {label}
         {required && <span className="text-red-500 ml-0.5">*</span>}
       </label>
       {children}
-      {hint && <p className="text-xs text-slate-400 mt-1">{hint}</p>}
+      {hint && <p className="text-xs text-stone-400 mt-1">{hint}</p>}
     </div>
   );
 }

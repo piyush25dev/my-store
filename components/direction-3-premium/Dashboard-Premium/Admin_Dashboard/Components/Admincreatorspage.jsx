@@ -31,8 +31,8 @@ const STATUS_STYLE = {
 };
 
 const AVATAR_COLORS = [
-  "from-blue-500 to-purple-600",   "from-emerald-500 to-teal-600",
-  "from-orange-500 to-rose-600",   "from-violet-500 to-purple-700",
+  "from-rose-500 to-pink-600",   "from-emerald-500 to-teal-600",
+  "from-orange-500 to-rose-600",   "from-violet-500 to-pink-700",
   "from-pink-500 to-rose-600",     "from-amber-500 to-orange-600",
   "from-teal-500 to-cyan-600",     "from-red-500 to-rose-700",
 ];
@@ -42,7 +42,7 @@ const PAGE_SIZE_OPTIONS = [10, 20, 50];
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function Skeleton({ className = "" }) {
-  return <div className={`animate-pulse bg-slate-200 rounded ${className}`} />;
+  return <div className={`animate-pulse bg-stone-200 rounded ${className}`} />;
 }
 
 async function apiCall(endpoint, method, id, body) {
@@ -102,7 +102,7 @@ function Pagination({ page, totalPages, onPage }) {
       <button
         onClick={() => onPage(page - 1)}
         disabled={page === 1}
-        className="flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+        className="flex items-center justify-center w-8 h-8 rounded-lg border border-stone-200 bg-white text-stone-600 hover:bg-stone-50 disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
       >
         <ChevronLeft className="w-3.5 h-3.5" />
       </button>
@@ -110,15 +110,15 @@ function Pagination({ page, totalPages, onPage }) {
       {sorted.map((p, i) => (
         <>
           {i > 0 && sorted[i] - sorted[i - 1] > 1 && (
-            <span key={`ellipsis-${p}`} className="text-xs text-slate-400 px-1">…</span>
+            <span key={`ellipsis-${p}`} className="text-xs text-stone-400 px-1">…</span>
           )}
           <button
             key={p}
             onClick={() => onPage(p)}
             className={`flex items-center justify-center w-8 h-8 rounded-lg text-xs font-medium transition-colors ${
               p === page
-                ? "bg-slate-900 text-white border border-slate-900"
-                : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                ? "bg-stone-900 text-white border border-stone-900"
+                : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
             }`}
           >
             {p}
@@ -129,7 +129,7 @@ function Pagination({ page, totalPages, onPage }) {
       <button
         onClick={() => onPage(page + 1)}
         disabled={page === totalPages}
-        className="flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
+        className="flex items-center justify-center w-8 h-8 rounded-lg border border-stone-200 bg-white text-stone-600 hover:bg-stone-50 disabled:opacity-35 disabled:cursor-not-allowed transition-colors"
       >
         <ChevronRight className="w-3.5 h-3.5" />
       </button>
@@ -142,17 +142,17 @@ function Pagination({ page, totalPages, onPage }) {
 function PaginationBar({ page, totalPages, pageSize, setPageSize, setPage, fromRow, toRow, total }) {
   if (total === 0) return null;
   return (
-    <div className="flex items-center justify-between flex-wrap gap-3 px-5 py-3 border-t border-slate-200 bg-slate-50">
+    <div className="flex items-center justify-between flex-wrap gap-3 px-5 py-3 border-t border-stone-200 bg-stone-50">
       <div className="flex items-center gap-3 flex-wrap">
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-stone-500">
           Showing {fromRow}–{toRow} of {total}
         </p>
         <div className="flex items-center gap-2">
-          <label className="text-xs text-slate-400">Rows</label>
+          <label className="text-xs text-stone-400">Rows</label>
           <select
             value={pageSize}
             onChange={e => setPageSize(Number(e.target.value))}
-            className="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white text-slate-700"
+            className="text-xs border border-stone-200 rounded-lg px-2 py-1 bg-white text-stone-700"
           >
             {PAGE_SIZE_OPTIONS.map(n => <option key={n} value={n}>{n}</option>)}
           </select>
@@ -169,7 +169,7 @@ function Avatar({ item, index, size = "w-9 h-9" }) {
   const [imgError, setImgError] = useState(false);
   if (item.avatar_url && !imgError) {
     return (
-      <div className={`${size} rounded-xl overflow-hidden shrink-0 border border-slate-200/60`}>
+      <div className={`${size} rounded-xl overflow-hidden shrink-0 border border-stone-200/60`}>
         <Image src={item.avatar_url} alt={item.name} width={40} height={40}
           className="w-full h-full object-cover" onError={() => setImgError(true)} />
       </div>
@@ -210,7 +210,7 @@ function StatusDropdown({ item, options, onStatusChange }) {
       <button
         onClick={() => setOpen(o => !o)} disabled={loading}
         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium transition-all w-fit
-          ${STATUS_STYLE[item.status] ?? "bg-slate-100 text-slate-500"}
+          ${STATUS_STYLE[item.status] ?? "bg-stone-100 text-stone-500"}
           ${loading ? "opacity-50" : "hover:opacity-80 cursor-pointer"}`}
       >
         {loading ? <Loader className="w-3 h-3 animate-spin" /> : <current.icon className="w-3 h-3" />}
@@ -218,10 +218,10 @@ function StatusDropdown({ item, options, onStatusChange }) {
         <ChevronDown className="w-3 h-3" />
       </button>
       {open && (
-        <div className="absolute left-0 top-full mt-1 z-30 bg-white border border-slate-200 rounded-xl shadow-xl py-1 min-w-[140px]">
+        <div className="absolute left-0 top-full mt-1 z-30 bg-white border border-stone-200 rounded-xl shadow-xl py-1 min-w-[140px]">
           {options.map(opt => (
             <button key={opt.value} onClick={() => select(opt.value)}
-              className={`w-full flex items-center gap-2 px-3 py-2 text-xs hover:bg-slate-50 transition-colors
+              className={`w-full flex items-center gap-2 px-3 py-2 text-xs hover:bg-stone-50 transition-colors
                 ${opt.value === item.status ? "font-semibold" : ""} ${opt.cls}`}>
               <opt.icon className="w-3.5 h-3.5" />
               {opt.label}
@@ -251,22 +251,22 @@ function ActionsMenu({ item, statusOptions, onDelete, onStatusChange }) {
   return (
     <div ref={ref} className="relative">
       <button onClick={() => setOpen(o => !o)}
-        className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-slate-100 transition-all">
-        <MoreHorizontal className="w-4 h-4 text-slate-400" />
+        className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-stone-100 transition-all">
+        <MoreHorizontal className="w-4 h-4 text-stone-400" />
       </button>
       {open && (
-        <div className="absolute right-0 top-full mt-1 z-30 bg-white border border-slate-200 rounded-xl shadow-xl py-1 min-w-[170px]">
-          <p className="px-3 py-1.5 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+        <div className="absolute right-0 top-full mt-1 z-30 bg-white border border-stone-200 rounded-xl shadow-xl py-1 min-w-[170px]">
+          <p className="px-3 py-1.5 text-[10px] font-semibold text-stone-400 uppercase tracking-wider">
             Change Status
           </p>
           {quickStatus.map(opt => (
             <button key={opt.value}
               onClick={() => { setOpen(false); onStatusChange(item.id, opt.value); }}
-              className={`w-full flex items-center gap-2 px-3 py-2 text-xs hover:bg-slate-50 transition-colors ${opt.cls}`}>
+              className={`w-full flex items-center gap-2 px-3 py-2 text-xs hover:bg-stone-50 transition-colors ${opt.cls}`}>
               <opt.icon className="w-3.5 h-3.5" /> Set {opt.label}
             </button>
           ))}
-          <div className="border-t border-slate-100 mt-1 pt-1">
+          <div className="border-t border-stone-100 mt-1 pt-1">
             <button onClick={() => { setOpen(false); onDelete(item); }}
               className="w-full flex items-center gap-2 px-3 py-2 text-xs text-rose-600 hover:bg-rose-50 transition-colors">
               <Trash2 className="w-3.5 h-3.5" /> Delete
@@ -291,16 +291,16 @@ function DeleteModal({ item, entityLabel, onClose, onDeleted }) {
       className="fixed inset-0 backdrop-blur-sm z-[9999] flex items-center justify-center"
       style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0 }}
     >
-      <Card className="w-full max-w-md border-slate-200/60 shadow-2xl mx-4">
+      <Card className="w-full max-w-md border-stone-200/60 shadow-2xl mx-4">
         <CardContent className="p-6 space-y-4">
           <div className="flex items-start gap-3 pt-4">
             <div className="w-10 h-10 bg-rose-100 rounded-full flex items-center justify-center shrink-0">
               <Trash2 className="w-5 h-5 text-rose-600" />
             </div>
             <div>
-              <h3 className="font-semibold text-slate-900">Delete {entityLabel}?</h3>
-              <p className="text-sm text-slate-500 mt-1">
-                <span className="font-medium text-slate-700">{item.name}</span>
+              <h3 className="font-semibold text-stone-900">Delete {entityLabel}?</h3>
+              <p className="text-sm text-stone-500 mt-1">
+                <span className="font-medium text-stone-700">{item.name}</span>
                 {" "}({item.email}) will be permanently removed including their login access.
               </p>
             </div>
@@ -313,7 +313,7 @@ function DeleteModal({ item, entityLabel, onClose, onDeleted }) {
           )}
           <div className="flex gap-3 pt-1">
             <button onClick={onClose}
-              className="flex-1 px-4 py-2 border border-slate-200 rounded-lg text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+              className="flex-1 px-4 py-2 border border-stone-200 rounded-lg text-sm text-stone-700 hover:bg-stone-50 transition-colors">
               Cancel
             </button>
             <button
@@ -353,12 +353,12 @@ function CreatorsTable({ creators, loading, onStatusChange, onDelete }) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-semibold text-slate-900">Creators</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="text-xl sm:text-2xl font-semibold text-stone-900">Creators</h2>
+          <p className="text-xs text-stone-500 mt-0.5">
             {loading ? "Loading…" : `${creators.length} total · ${active} active · ${pending} pending review`}
           </p>
         </div>
-        {/* <Button className="bg-gradient-to-r from-slate-900 to-slate-700 text-white rounded-full gap-2 text-sm self-start sm:self-auto">
+        {/* <Button className="bg-gradient-to-r from-stone-900 to-stone-700 text-white rounded-full gap-2 text-sm self-start sm:self-auto">
           <UserPlus className="w-4 h-4" /> Invite Creator
         </Button> */}
       </div>
@@ -366,15 +366,15 @@ function CreatorsTable({ creators, loading, onStatusChange, onDelete }) {
       {/* Summary cards */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {[
-          { label: "Total",        value: creators.length,                           color: "text-slate-900"   },
+          { label: "Total",        value: creators.length,                           color: "text-stone-900"   },
           { label: "Active",       value: active,                                    color: "text-emerald-600" },
           { label: "Pending",      value: pending,                                   color: "text-amber-600"   },
           { label: "Suspended",    value: suspended,                                 color: "text-rose-600"    },
           { label: "Payout Queue", value: `₹${((totalPayout/100)/1000).toFixed(0)}k`, color: "text-blue-600"  },
         ].map(({ label, value, color }) => (
-          <Card key={label} className="border-slate-200/60 bg-white/90 shadow-sm">
+          <Card key={label} className="border-stone-200/60 bg-white/90 shadow-sm">
             <CardContent className="p-3 sm:p-4">
-              <p className="text-[10px] text-slate-400 uppercase tracking-wider">{label}</p>
+              <p className="text-[10px] text-stone-400 uppercase tracking-wider">{label}</p>
               {loading ? <Skeleton className="h-6 w-12 mt-1" />
                        : <p className={`text-lg font-bold mt-0.5 ${color}`}>{value}</p>}
             </CardContent>
@@ -383,29 +383,29 @@ function CreatorsTable({ creators, loading, onStatusChange, onDelete }) {
       </div>
 
       {/* Table */}
-      <Card className="border-slate-200/60 shadow-sm bg-white/90">
-        <CardHeader className="border-b border-slate-100 pb-4">
+      <Card className="border-stone-200/60 shadow-sm bg-white/90">
+        <CardHeader className="border-b border-stone-100 pb-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h3 className="font-semibold text-slate-900">All Creators</h3>
+            <h3 className="font-semibold text-stone-900">All Creators</h3>
             <div className="flex gap-1.5 flex-wrap">
               {["All", "Active", "Pending", "Suspended"].map(f => (
                 <button key={f} onClick={() => setFilter(f)}
                   className={`text-[10px] px-3 py-1.5 rounded-full font-medium transition-colors ${
-                    filter === f ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                    filter === f ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-500 hover:bg-stone-200"
                   }`}>{f}</button>
               ))}
             </div>
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="hidden lg:grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-slate-50/50 border-b border-slate-100">
+          <div className="hidden lg:grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-stone-50/50 border-b border-stone-100">
             {["Creator", "Contact", "Products", "Revenue", "Orders", "Status", ""].map(h => (
-              <p key={h} className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">{h}</p>
+              <p key={h} className="text-[10px] font-semibold text-stone-400 uppercase tracking-wider">{h}</p>
             ))}
           </div>
 
           {loading && (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-stone-100">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="px-5 py-4 flex gap-4 animate-pulse">
                   <Skeleton className="w-9 h-9 rounded-xl shrink-0" />
@@ -417,38 +417,38 @@ function CreatorsTable({ creators, loading, onStatusChange, onDelete }) {
           )}
 
           {!loading && pg.visible.length === 0 && (
-            <p className="text-center text-sm text-slate-400 py-10">
+            <p className="text-center text-sm text-stone-400 py-10">
               {filter === "All" ? "No creators yet." : `No ${filter.toLowerCase()} creators.`}
             </p>
           )}
 
           {!loading && (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-stone-100">
               {pg.visible.map((c, i) => {
                 // preserve original index for avatar color consistency
                 const globalIndex = creators.indexOf(c);
                 return (
-                  <div key={c.id} className="group hover:bg-slate-50/60 transition-colors">
+                  <div key={c.id} className="group hover:bg-stone-50/60 transition-colors">
                     {/* Mobile */}
                     <div className="lg:hidden py-4 px-4 space-y-3">
                       <div className="flex items-center gap-3">
                         <Avatar item={c} index={globalIndex} size="w-10 h-10" />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                            <p className="font-semibold text-slate-900 text-sm truncate">{c.name}</p>
+                            <p className="font-semibold text-stone-900 text-sm truncate">{c.name}</p>
                             <StatusDropdown item={c} options={CREATOR_STATUS_OPTIONS} onStatusChange={onStatusChange} />
                           </div>
-                          <p className="text-[10px] text-slate-400 truncate">{c.handle} · {c.email}</p>
+                          <p className="text-[10px] text-stone-400 truncate">{c.handle} · {c.email}</p>
                         </div>
                         <button onClick={() => onDelete(c)}
-                          className="p-1.5 rounded-lg hover:bg-rose-50 text-slate-300 hover:text-rose-600 transition-all shrink-0">
+                          className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-300 hover:text-rose-600 transition-all shrink-0">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                       <div className="grid grid-cols-3 gap-2 text-center">
-                        <div><p className="text-[10px] text-slate-400">Revenue</p><p className="text-sm font-bold text-slate-900">₹{((c.revenue/100)/1000).toFixed(1)}k</p></div>
-                        <div><p className="text-[10px] text-slate-400">Orders</p><p className="text-sm font-bold text-slate-900">{c.orders}</p></div>
-                        <div><p className="text-[10px] text-slate-400">Products</p><p className="text-sm font-bold text-slate-900">{c.products}</p></div>
+                        <div><p className="text-[10px] text-stone-400">Revenue</p><p className="text-sm font-bold text-stone-900">₹{((c.revenue/100)/1000).toFixed(1)}k</p></div>
+                        <div><p className="text-[10px] text-stone-400">Orders</p><p className="text-sm font-bold text-stone-900">{c.orders}</p></div>
+                        <div><p className="text-[10px] text-stone-400">Products</p><p className="text-sm font-bold text-stone-900">{c.products}</p></div>
                       </div>
                     </div>
                     {/* Desktop */}
@@ -456,20 +456,20 @@ function CreatorsTable({ creators, loading, onStatusChange, onDelete }) {
                       <div className="flex items-center gap-3 min-w-0">
                         <Avatar item={c} index={globalIndex} />
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900 text-sm truncate">{c.name}</p>
-                          <p className="text-[10px] text-slate-400 truncate">{c.handle} · {c.joined}</p>
+                          <p className="font-semibold text-stone-900 text-sm truncate">{c.name}</p>
+                          <p className="text-[10px] text-stone-400 truncate">{c.handle} · {c.joined}</p>
                         </div>
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm text-slate-700 truncate">{c.email}</p>
-                        <p className="text-[10px] text-slate-400">{c.country}</p>
+                        <p className="text-sm text-stone-700 truncate">{c.email}</p>
+                        <p className="text-[10px] text-stone-400">{c.country}</p>
                       </div>
-                      <p className="text-sm font-medium text-slate-700">{c.products}</p>
+                      <p className="text-sm font-medium text-stone-700">{c.products}</p>
                       <div>
-                        <p className="text-sm font-semibold text-slate-900">₹{((c.revenue/100)/1000).toFixed(1)}k</p>
+                        <p className="text-sm font-semibold text-stone-900">₹{((c.revenue/100)/1000).toFixed(1)}k</p>
                         {c.payoutPending > 0 && <p className="text-[10px] text-amber-600">₹{((c.payoutPending/100)/1000).toFixed(1)}k pending</p>}
                       </div>
-                      <p className="text-sm text-slate-700">{c.orders}</p>
+                      <p className="text-sm text-stone-700">{c.orders}</p>
                       <StatusDropdown item={c} options={CREATOR_STATUS_OPTIONS} onStatusChange={onStatusChange} />
                       <ActionsMenu item={c} statusOptions={CREATOR_STATUS_OPTIONS} onDelete={onDelete} onStatusChange={onStatusChange} />
                     </div>
@@ -512,10 +512,10 @@ function UsersTable({ users, loading, onStatusChange, onDelete }) {
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 flex items-center gap-2">
-            <Users className="w-5 h-5 text-slate-500" /> Users
+          <h2 className="text-xl sm:text-2xl font-semibold text-stone-900 flex items-center gap-2">
+            <Users className="w-5 h-5 text-stone-500" /> Users
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-stone-500 mt-0.5">
             {loading ? "Loading…" : `${users.length} total · ${active} active · ${suspended} suspended`}
           </p>
         </div>
@@ -524,18 +524,18 @@ function UsersTable({ users, loading, onStatusChange, onDelete }) {
       {/* Summary cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { label: "Total Users", value: users.length,                              icon: Users,        color: "text-slate-900"   },
+          { label: "Total Users", value: users.length,                              icon: Users,        color: "text-stone-900"   },
           { label: "Active",      value: active,                                    icon: CheckCircle2, color: "text-emerald-600" },
           { label: "Suspended",   value: suspended,                                 icon: XCircle,      color: "text-rose-600"    },
           { label: "Total Spend", value: `₹${((totalSpend/100)/1000).toFixed(1)}k`, icon: IndianRupee,  color: "text-blue-600"    },
         ].map(({ label, value, icon: Icon, color }) => (
-          <Card key={label} className="border-slate-200/60 bg-white/90 shadow-sm">
+          <Card key={label} className="border-stone-200/60 bg-white/90 shadow-sm">
             <CardContent className="p-3 sm:p-4 flex items-center gap-3">
-              <div className="p-2 bg-slate-50 rounded-xl shrink-0">
+              <div className="p-2 bg-stone-50 rounded-xl shrink-0">
                 <Icon className={`w-4 h-4 ${color}`} />
               </div>
               <div>
-                <p className="text-[10px] text-slate-400 uppercase tracking-wider">{label}</p>
+                <p className="text-[10px] text-stone-400 uppercase tracking-wider">{label}</p>
                 {loading ? <Skeleton className="h-6 w-12 mt-1" />
                          : <p className={`text-lg font-bold ${color}`}>{value}</p>}
               </div>
@@ -545,15 +545,15 @@ function UsersTable({ users, loading, onStatusChange, onDelete }) {
       </div>
 
       {/* Table */}
-      <Card className="border-slate-200/60 shadow-sm bg-white/90">
-        <CardHeader className="border-b border-slate-100 pb-4">
+      <Card className="border-stone-200/60 shadow-sm bg-white/90">
+        <CardHeader className="border-b border-stone-100 pb-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h3 className="font-semibold text-slate-900">All Customers</h3>
+            <h3 className="font-semibold text-stone-900">All Customers</h3>
             <div className="flex gap-1.5 flex-wrap">
               {["All", "Active", "Suspended"].map(f => (
                 <button key={f} onClick={() => setFilter(f)}
                   className={`text-[10px] px-3 py-1.5 rounded-full font-medium transition-colors ${
-                    filter === f ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                    filter === f ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-500 hover:bg-stone-200"
                   }`}>{f}</button>
               ))}
             </div>
@@ -561,14 +561,14 @@ function UsersTable({ users, loading, onStatusChange, onDelete }) {
         </CardHeader>
         <CardContent className="p-0">
           {/* Desktop header */}
-          <div className="hidden lg:grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-slate-50/50 border-b border-slate-100">
+          <div className="hidden lg:grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 bg-stone-50/50 border-b border-stone-100">
             {["Customer", "Contact", "Orders", "Total Spend", "Status", ""].map(h => (
-              <p key={h} className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">{h}</p>
+              <p key={h} className="text-[10px] font-semibold text-stone-400 uppercase tracking-wider">{h}</p>
             ))}
           </div>
 
           {loading && (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-stone-100">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="px-5 py-4 flex gap-4 animate-pulse">
                   <Skeleton className="w-9 h-9 rounded-xl shrink-0" />
@@ -580,36 +580,36 @@ function UsersTable({ users, loading, onStatusChange, onDelete }) {
           )}
 
           {!loading && pg.visible.length === 0 && (
-            <p className="text-center text-sm text-slate-400 py-10">
+            <p className="text-center text-sm text-stone-400 py-10">
               {filter === "All" ? "No users yet." : `No ${filter.toLowerCase()} users.`}
             </p>
           )}
 
           {!loading && (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-stone-100">
               {pg.visible.map((u, i) => {
                 const globalIndex = users.indexOf(u);
                 return (
-                  <div key={u.id} className="group hover:bg-slate-50/60 transition-colors">
+                  <div key={u.id} className="group hover:bg-stone-50/60 transition-colors">
                     {/* Mobile */}
                     <div className="lg:hidden py-4 px-4 space-y-3">
                       <div className="flex items-center gap-3">
                         <Avatar item={u} index={globalIndex} size="w-10 h-10" />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                            <p className="font-semibold text-slate-900 text-sm truncate">{u.name}</p>
+                            <p className="font-semibold text-stone-900 text-sm truncate">{u.name}</p>
                             <StatusDropdown item={u} options={USER_STATUS_OPTIONS} onStatusChange={onStatusChange} />
                           </div>
-                          <p className="text-[10px] text-slate-400 truncate">{u.email} · {u.country}</p>
+                          <p className="text-[10px] text-stone-400 truncate">{u.email} · {u.country}</p>
                         </div>
                         <button onClick={() => onDelete(u)}
-                          className="p-1.5 rounded-lg hover:bg-rose-50 text-slate-300 hover:text-rose-600 transition-all shrink-0">
+                          className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-300 hover:text-rose-600 transition-all shrink-0">
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-center">
-                        <div><p className="text-[10px] text-slate-400">Orders</p><p className="text-sm font-bold text-slate-900">{u.orders}</p></div>
-                        <div><p className="text-[10px] text-slate-400">Total Spend</p><p className="text-sm font-bold text-slate-900">₹{((u.spend/100)/1000).toFixed(1)}k</p></div>
+                        <div><p className="text-[10px] text-stone-400">Orders</p><p className="text-sm font-bold text-stone-900">{u.orders}</p></div>
+                        <div><p className="text-[10px] text-stone-400">Total Spend</p><p className="text-sm font-bold text-stone-900">₹{((u.spend/100)/1000).toFixed(1)}k</p></div>
                       </div>
                     </div>
                     {/* Desktop */}
@@ -617,21 +617,21 @@ function UsersTable({ users, loading, onStatusChange, onDelete }) {
                       <div className="flex items-center gap-3 min-w-0">
                         <Avatar item={u} index={globalIndex} />
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900 text-sm truncate">{u.name}</p>
-                          <p className="text-[10px] text-slate-400">Joined {u.joined}</p>
+                          <p className="font-semibold text-stone-900 text-sm truncate">{u.name}</p>
+                          <p className="text-[10px] text-stone-400">Joined {u.joined}</p>
                         </div>
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm text-slate-700 truncate">{u.email}</p>
-                        <p className="text-[10px] text-slate-400">{u.country}</p>
+                        <p className="text-sm text-stone-700 truncate">{u.email}</p>
+                        <p className="text-[10px] text-stone-400">{u.country}</p>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <ShoppingBag className="w-3.5 h-3.5 text-slate-300" />
-                        <p className="text-sm font-medium text-slate-700">{u.orders}</p>
+                        <ShoppingBag className="w-3.5 h-3.5 text-stone-300" />
+                        <p className="text-sm font-medium text-stone-700">{u.orders}</p>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <IndianRupee className="w-3 h-3 text-slate-300" />
-                        <p className="text-sm font-semibold text-slate-900">
+                        <IndianRupee className="w-3 h-3 text-stone-300" />
+                        <p className="text-sm font-semibold text-stone-900">
                           {(u.spend / 100).toLocaleString("en-IN")}
                         </p>
                       </div>
@@ -729,7 +729,7 @@ export default function AdminCreatorsPage() {
       <CreatorsTable creators={creators} loading={loadingC} onStatusChange={handleCreatorStatusChange}
         onDelete={(item) => setDeleteTarget({ item, type: "creator" })} />
 
-      <div className="border-t border-slate-200" />
+      <div className="border-t border-stone-200" />
 
       <UsersTable users={users} loading={loadingU} onStatusChange={handleUserStatusChange}
         onDelete={(item) => setDeleteTarget({ item, type: "user" })} />

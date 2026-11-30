@@ -90,7 +90,6 @@ export default function SettingsPage() {
           return;
         }
 
-        console.log("Profile loaded:", profile);
         setName(profile.display_name || "");
         setBio(profile.bio || "");
         setPhone(profile.phone_number || "");
@@ -98,11 +97,9 @@ export default function SettingsPage() {
 
         // Set avatar URL and log it
         if (profile.avatar_url) {
-          console.log("Avatar URL found:", profile.avatar_url);
           setAvatarUrl(profile.avatar_url);
           setImageError(false);
         } else {
-          console.log("No avatar URL in profile");
         }
       } catch (err) {
         console.error("Fetch error:", err.message);
@@ -167,7 +164,6 @@ export default function SettingsPage() {
         setSaveError("Failed to save avatar: " + updateError.message);
         return;
       }
-      console.log("Avatar uploaded successfully:", publicUrl);
       setAvatarUrl(publicUrl);
       setImageError(false);
       setAvatarFile(null);
@@ -264,8 +260,8 @@ export default function SettingsPage() {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-8 h-8 animate-spin text-slate-400" />
-          <p className="text-sm text-slate-500">Loading your profile...</p>
+          <Loader2 className="w-8 h-8 animate-spin text-stone-400" />
+          <p className="text-sm text-stone-500">Loading your profile...</p>
         </div>
       </div>
     );
@@ -276,17 +272,17 @@ export default function SettingsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl sm:text-2xl font-semibold text-slate-900">
+          <h2 className="text-xl sm:text-2xl font-semibold text-stone-900">
             Settings
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-stone-500 mt-0.5">
             Manage your account and store preferences
           </p>
         </div>
         <Button
           onClick={handleSave}
           disabled={saving}
-          className="bg-gradient-to-r from-slate-900 to-slate-700 text-white rounded-full gap-2 text-xs sm:px-4 sm:py-2 sm:text-sm"
+          className="bg-gradient-to-r from-stone-900 to-stone-700 text-white rounded-full gap-2 text-xs sm:px-4 sm:py-2 sm:text-sm"
         >
           {saving ? (
             <Loader2 className="h-3 w-3 sm:h-4 sm:w-4 animate-spin" />
@@ -306,16 +302,16 @@ export default function SettingsPage() {
       )}
 
       {/* ── Profile Card ── */}
-      <Card className="border-slate-200/60 shadow-sm bg-white/90">
-        <CardHeader className="border-b border-slate-100 pb-4">
-          <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-            <User className="w-4 h-4 text-slate-400" /> Profile
+      <Card className="border-stone-200/60 shadow-sm bg-white/90">
+        <CardHeader className="border-b border-stone-100 pb-4">
+          <h3 className="font-semibold text-stone-900 flex items-center gap-2">
+            <User className="w-4 h-4 text-stone-400" /> Profile
           </h3>
         </CardHeader>
         <CardContent className="pt-5 space-y-6">
           {/* Avatar upload */}
-          <div className="border-b border-slate-100 pb-6">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">
+          <div className="border-b border-stone-100 pb-6">
+            <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-4">
               Profile Picture
             </p>
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
@@ -336,21 +332,20 @@ export default function SettingsPage() {
                     height={80}
                     className="rounded-2xl object-cover shadow-md"
                     onError={() => {
-                      console.log("Image failed to load:", avatarUrl);
                       setImageError(true);
                     }}
                   />
                 ) : (
-                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-xl font-bold shadow-md">
+                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center text-white text-xl font-bold shadow-md">
                     {avatarInitials}
                   </div>
                 )}
               </div>
               <div className="flex-1 space-y-3">
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-stone-400">
                   JPG, PNG or GIF · Max 5MB
                 </p>
-                <label className="flex items-center justify-center gap-2 px-4 py-2 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer hover:border-slate-400 transition-colors w-fit">
+                <label className="flex items-center justify-center gap-2 px-4 py-2 border-2 border-dashed border-stone-200 rounded-xl cursor-pointer hover:border-stone-400 transition-colors w-fit">
                   <input
                     type="file"
                     accept="image/*"
@@ -358,8 +353,8 @@ export default function SettingsPage() {
                     className="hidden"
                     disabled={uploadingAvatar}
                   />
-                  <Upload className="w-4 h-4 text-slate-400" />
-                  <span className="text-xs text-slate-500 font-medium">
+                  <Upload className="w-4 h-4 text-stone-400" />
+                  <span className="text-xs text-stone-500 font-medium">
                     Choose image
                   </span>
                 </label>
@@ -398,9 +393,9 @@ export default function SettingsPage() {
                   </button>
                 )}
                 {avatarUrl && (
-                  <p className="text-[10px] text-slate-400">
+                  <p className="text-[10px] text-stone-400">
                     Avatar URL:{" "}
-                    <span className="font-mono text-slate-500 break-all">
+                    <span className="font-mono text-stone-500 break-all">
                       {avatarUrl}
                     </span>
                   </p>
@@ -412,47 +407,47 @@ export default function SettingsPage() {
           {/* Fields */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Full Name</Label>
+              <Label className="text-xs text-stone-500">Full Name</Label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="text-sm border-slate-200 focus:border-slate-400"
+                className="text-sm border-stone-200 focus:border-stone-400"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Handle</Label>
+              <Label className="text-xs text-stone-500">Handle</Label>
               <Input
                 value={handle}
                 onChange={(e) => setHandle(e.target.value)}
-                className="text-sm border-slate-200 font-mono"
+                className="text-sm border-stone-200 font-mono"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Email Address</Label>
+              <Label className="text-xs text-stone-500">Email Address</Label>
               <Input
                 type="email"
                 value={email}
                 readOnly
-                className="text-sm border-slate-200 bg-slate-50 text-slate-400"
+                className="text-sm border-stone-200 bg-stone-50 text-stone-400"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Phone Number</Label>
+              <Label className="text-xs text-stone-500">Phone Number</Label>
               <Input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 00000 00000"
-                className="text-sm border-slate-200 focus:border-slate-400"
+                className="text-sm border-stone-200 focus:border-stone-400"
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label className="text-xs text-slate-500">Bio</Label>
+              <Label className="text-xs text-stone-500">Bio</Label>
               <textarea
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 rows={3}
-                className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-slate-400 resize-none text-slate-700"
+                className="w-full text-sm border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-stone-400 resize-none text-stone-700"
               />
             </div>
           </div>
@@ -460,10 +455,10 @@ export default function SettingsPage() {
       </Card>
 
       {/* ── Password Card ── */}
-      <Card className="border-slate-200/60 shadow-sm bg-white/90">
-        <CardHeader className="border-b border-slate-100 pb-4">
-          <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-            <Lock className="w-4 h-4 text-slate-400" /> Change Password
+      <Card className="border-stone-200/60 shadow-sm bg-white/90">
+        <CardHeader className="border-b border-stone-100 pb-4">
+          <h3 className="font-semibold text-stone-900 flex items-center gap-2">
+            <Lock className="w-4 h-4 text-stone-400" /> Change Password
           </h3>
         </CardHeader>
         <CardContent className="pt-5 space-y-5">
@@ -483,7 +478,7 @@ export default function SettingsPage() {
           )}
           <div className="space-y-4 max-w-md">
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">New Password</Label>
+              <Label className="text-xs text-stone-500">New Password</Label>
               <div className="relative">
                 <Input
                   type={showNewPassword ? "text" : "password"}
@@ -495,13 +490,13 @@ export default function SettingsPage() {
                     }));
                     setPasswordError("");
                   }}
-                  className="text-sm border-slate-200 pr-10"
+                  className="text-sm border-stone-200 pr-10"
                   placeholder="Min. 6 characters"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNewPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
                 >
                   {showNewPassword ? (
                     <EyeOff className="w-4 h-4" />
@@ -512,7 +507,7 @@ export default function SettingsPage() {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Confirm Password</Label>
+              <Label className="text-xs text-stone-500">Confirm Password</Label>
               <div className="relative">
                 <Input
                   type={showConfirmPassword ? "text" : "password"}
@@ -524,13 +519,13 @@ export default function SettingsPage() {
                     }));
                     setPasswordError("");
                   }}
-                  className="text-sm border-slate-200 pr-10"
+                  className="text-sm border-stone-200 pr-10"
                   placeholder="Repeat new password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600"
                 >
                   {showConfirmPassword ? (
                     <EyeOff className="w-4 h-4" />
@@ -544,7 +539,7 @@ export default function SettingsPage() {
           <button
             onClick={handleChangePassword}
             disabled={savingPassword}
-            className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-5 py-2.5 bg-stone-900 hover:bg-stone-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {savingPassword ? (
               <>
@@ -560,29 +555,29 @@ export default function SettingsPage() {
       </Card>
 
       {/* ── Store Card ── */}
-      <Card className="border-slate-200/60 shadow-sm bg-white/90">
-        <CardHeader className="border-b border-slate-100 pb-4">
-          <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-            <Store className="w-4 h-4 text-slate-400" /> Store Settings
+      <Card className="border-stone-200/60 shadow-sm bg-white/90">
+        <CardHeader className="border-b border-stone-100 pb-4">
+          <h3 className="font-semibold text-stone-900 flex items-center gap-2">
+            <Store className="w-4 h-4 text-stone-400" /> Store Settings
           </h3>
         </CardHeader>
         <CardContent className="pt-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Store Name</Label>
+              <Label className="text-xs text-stone-500">Store Name</Label>
               <Input
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
                 placeholder="Your business name"
-                className="text-sm border-slate-200 focus:border-slate-400"
+                className="text-sm border-stone-200 focus:border-stone-400"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Currency</Label>
+              <Label className="text-xs text-stone-500">Currency</Label>
               <Input
                 value={store.currency}
                 readOnly
-                className="text-sm border-slate-200 bg-slate-50 text-slate-400"
+                className="text-sm border-stone-200 bg-stone-50 text-stone-400"
               />
             </div>
           </div>
@@ -611,15 +606,15 @@ export default function SettingsPage() {
             ].map(({ key, label, desc }) => (
               <div
                 key={key}
-                className="flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors"
+                className="flex items-center justify-between p-3 rounded-xl border border-stone-100 hover:border-stone-200 transition-colors"
               >
                 <div>
-                  <p className="text-sm font-medium text-slate-800">{label}</p>
-                  <p className="text-[10px] text-slate-400">{desc}</p>
+                  <p className="text-sm font-medium text-stone-800">{label}</p>
+                  <p className="text-[10px] text-stone-400">{desc}</p>
                 </div>
                 <button
                   onClick={() => setStore((s) => ({ ...s, [key]: !s[key] }))}
-                  className={`w-10 h-6 rounded-full transition-colors ${store[key] ? "bg-slate-900" : "bg-slate-200"} relative`}
+                  className={`w-10 h-6 rounded-full transition-colors ${store[key] ? "bg-stone-900" : "bg-stone-200"} relative`}
                 >
                   <div
                     className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-all ${store[key] ? "left-5" : "left-1"}`}
@@ -632,10 +627,10 @@ export default function SettingsPage() {
       </Card>
 
       {/* ── Notifications Card ── */}
-      <Card className="border-slate-200/60 shadow-sm bg-white/90">
-        <CardHeader className="border-b border-slate-100 pb-4">
-          <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-            <Bell className="w-4 h-4 text-slate-400" /> Notifications
+      <Card className="border-stone-200/60 shadow-sm bg-white/90">
+        <CardHeader className="border-b border-stone-100 pb-4">
+          <h3 className="font-semibold text-stone-900 flex items-center gap-2">
+            <Bell className="w-4 h-4 text-stone-400" /> Notifications
           </h3>
         </CardHeader>
         <CardContent className="pt-5 space-y-3">
@@ -668,15 +663,15 @@ export default function SettingsPage() {
           ].map(({ key, label, desc }) => (
             <div
               key={key}
-              className="flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors"
+              className="flex items-center justify-between p-3 rounded-xl border border-stone-100 hover:border-stone-200 transition-colors"
             >
               <div>
-                <p className="text-sm font-medium text-slate-800">{label}</p>
-                <p className="text-[10px] text-slate-400">{desc}</p>
+                <p className="text-sm font-medium text-stone-800">{label}</p>
+                <p className="text-[10px] text-stone-400">{desc}</p>
               </div>
               <button
                 onClick={() => setNotifs((n) => ({ ...n, [key]: !n[key] }))}
-                className={`w-10 h-6 rounded-full transition-colors ${notifs[key] ? "bg-slate-900" : "bg-slate-200"} relative shrink-0`}
+                className={`w-10 h-6 rounded-full transition-colors ${notifs[key] ? "bg-stone-900" : "bg-stone-200"} relative shrink-0`}
               >
                 <div
                   className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-all ${notifs[key] ? "left-5" : "left-1"}`}
@@ -688,10 +683,10 @@ export default function SettingsPage() {
       </Card>
 
       {/* ── Payout Card ── */}
-      <Card className="border-slate-200/60 shadow-sm bg-white/90">
-        <CardHeader className="border-b border-slate-100 pb-4">
-          <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-            <CreditCard className="w-4 h-4 text-slate-400" /> Payout Details
+      <Card className="border-stone-200/60 shadow-sm bg-white/90">
+        <CardHeader className="border-b border-stone-100 pb-4">
+          <h3 className="font-semibold text-stone-900 flex items-center gap-2">
+            <CreditCard className="w-4 h-4 text-stone-400" /> Payout Details
           </h3>
         </CardHeader>
         <CardContent className="pt-5 space-y-4">
@@ -715,12 +710,12 @@ export default function SettingsPage() {
             ].map(({ label, value, badge }) => (
               <div
                 key={label}
-                className="p-4 rounded-xl border border-slate-100 bg-slate-50/50"
+                className="p-4 rounded-xl border border-stone-100 bg-stone-50/50"
               >
-                <p className="text-[10px] text-slate-400 uppercase tracking-wider mb-1">
+                <p className="text-[10px] text-stone-400 uppercase tracking-wider mb-1">
                   {label}
                 </p>
-                <p className="text-base font-bold text-slate-900">{value}</p>
+                <p className="text-base font-bold text-stone-900">{value}</p>
                 {badge && (
                   <Badge className="mt-1 bg-emerald-100 text-emerald-700 border-0 text-[10px]">
                     {badge}
@@ -731,25 +726,25 @@ export default function SettingsPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Account Number</Label>
+              <Label className="text-xs text-stone-500">Account Number</Label>
               <Input
                 value={creatorSettings.payout.account}
                 readOnly
-                className="text-sm border-slate-200 bg-slate-50 font-mono"
+                className="text-sm border-stone-200 bg-stone-50 font-mono"
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">IFSC Code</Label>
+              <Label className="text-xs text-stone-500">IFSC Code</Label>
               <Input
                 value={creatorSettings.payout.ifsc}
                 readOnly
-                className="text-sm border-slate-200 bg-slate-50 font-mono"
+                className="text-sm border-stone-200 bg-stone-50 font-mono"
               />
             </div>
           </div>
           <Button
             variant="outline"
-            className="text-xs rounded-full border-slate-200 text-slate-600"
+            className="text-xs rounded-full border-stone-200 text-stone-600"
           >
             Update Bank Details
           </Button>

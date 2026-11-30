@@ -5,10 +5,10 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { TrendingUp, TrendingDown, Globe, Store, AlertCircle } from "lucide-react";
 import { getAccessToken } from "@/lib/utils/getAccessToken";
 
-const CAT_COLORS = ["bg-blue-500","bg-purple-500","bg-violet-400","bg-indigo-400","bg-sky-400","bg-slate-300"];
+const CAT_COLORS = ["bg-blue-500","bg-purple-500","bg-violet-400","bg-indigo-400","bg-sky-400","bg-stone-300"];
 
 function Skeleton({ className = "" }) {
-  return <div className={`animate-pulse bg-slate-200 rounded ${className}`} />;
+  return <div className={`animate-pulse bg-stone-200 rounded ${className}`} />;
 }
 
 function fmtL(paise) {
@@ -74,8 +74,8 @@ export default function AdminAnalyticsPage() {
 
       {/* Header */}
       <div>
-        <h2 className="text-xl sm:text-2xl font-semibold text-slate-900">Platform Analytics</h2>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <h2 className="text-xl sm:text-2xl font-semibold text-stone-900">Platform Analytics</h2>
+        <p className="text-xs text-stone-500 mt-0.5">
           Aggregated across all stores · {new Date().toLocaleString("en-IN", { month: "long", year: "numeric" })}
         </p>
       </div>
@@ -90,12 +90,12 @@ export default function AdminAnalyticsPage() {
       {/* KPI row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {kpis.map(({ label, value, up }) => (
-          <Card key={label} className="border-slate-200/60 bg-white/90 shadow-sm">
+          <Card key={label} className="border-stone-200/60 bg-white/90 shadow-sm">
             <CardContent className="p-3 sm:p-4">
-              <p className="text-[10px] text-slate-400 uppercase tracking-wider mb-1">{label}</p>
+              <p className="text-[10px] text-stone-400 uppercase tracking-wider mb-1">{label}</p>
               {loading
                 ? <Skeleton className="h-7 w-24 mt-1" />
-                : <p className="text-lg sm:text-xl font-bold text-slate-900">{value}</p>
+                : <p className="text-lg sm:text-xl font-bold text-stone-900">{value}</p>
               }
               <div className="flex items-center gap-1 mt-0.5">
                 {up
@@ -111,16 +111,16 @@ export default function AdminAnalyticsPage() {
       </div>
 
       {/* GMV & Creator Growth chart */}
-      <Card className="border-slate-200/60 shadow-sm bg-white/90">
-        <CardHeader className="border-b border-slate-100 pb-4">
+      <Card className="border-stone-200/60 shadow-sm bg-white/90">
+        <CardHeader className="border-b border-stone-100 pb-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h3 className="font-semibold text-slate-900">GMV & Creator Growth</h3>
-              <p className="text-xs text-slate-500 mt-0.5">Last 6 months</p>
+              <h3 className="font-semibold text-stone-900">GMV & Creator Growth</h3>
+              <p className="text-xs text-stone-500 mt-0.5">Last 6 months</p>
             </div>
             <div className="flex gap-4 text-xs">
-              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-blue-500"/><span className="text-slate-500">GMV</span></div>
-              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-purple-400"/><span className="text-slate-500">Active Creators</span></div>
+              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-blue-500"/><span className="text-stone-500">GMV</span></div>
+              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-purple-400"/><span className="text-stone-500">Active Creators</span></div>
             </div>
           </div>
         </CardHeader>
@@ -139,20 +139,20 @@ export default function AdminAnalyticsPage() {
                   {monthlyData.map(({ month, gmv, creators }) => (
                     <div key={month} className="flex-1 flex flex-col items-center gap-1.5">
                       <div className="w-full flex gap-1 items-end">
-                        <div className="flex-1 rounded-t-md bg-gradient-to-t from-blue-500 to-blue-400 min-h-[4px]"
+                        <div className="flex-1 rounded-t-md bg-gradient-to-t from-rose-500 to-rose-400 min-h-[4px]"
                           style={{ height: `${Math.max(Math.round((gmv / maxGMV) * 120), 4)}px` }} />
-                        <div className="flex-1 rounded-t-md bg-gradient-to-t from-purple-400 to-purple-300 min-h-[4px]"
+                        <div className="flex-1 rounded-t-md bg-gradient-to-t from-pink-400 to-pink-300 min-h-[4px]"
                           style={{ height: `${Math.max(Math.round((creators / Math.max(maxCreators, 1)) * 120), 4)}px` }} />
                       </div>
-                      <span className="text-[9px] text-slate-400">{month}</span>
+                      <span className="text-[9px] text-stone-400">{month}</span>
                     </div>
                   ))}
                 </div>
-                <div className="grid grid-cols-6 gap-3 mt-3 pt-3 border-t border-slate-100">
+                <div className="grid grid-cols-6 gap-3 mt-3 pt-3 border-t border-stone-100">
                   {monthlyData.map(({ month, gmv, creators }) => (
                     <div key={month} className="text-center">
-                      <p className="text-[9px] text-slate-500 font-medium">{gmv > 0 ? fmtK(gmv) : "—"}</p>
-                      <p className="text-[9px] text-slate-400">{creators} creators</p>
+                      <p className="text-[9px] text-stone-500 font-medium">{gmv > 0 ? fmtK(gmv) : "—"}</p>
+                      <p className="text-[9px] text-stone-400">{creators} creators</p>
                     </div>
                   ))}
                 </div>
@@ -165,10 +165,10 @@ export default function AdminAnalyticsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
 
         {/* Revenue by product type */}
-        <Card className="border-slate-200/60 shadow-sm bg-white/90">
-          <CardHeader className="border-b border-slate-100 pb-4">
-            <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-              <Store className="w-4 h-4 text-slate-400" />
+        <Card className="border-stone-200/60 shadow-sm bg-white/90">
+          <CardHeader className="border-b border-stone-100 pb-4">
+            <h3 className="font-semibold text-stone-900 flex items-center gap-2">
+              <Store className="w-4 h-4 text-stone-400" />
               Revenue by Product Type
             </h3>
           </CardHeader>
@@ -181,7 +181,7 @@ export default function AdminAnalyticsPage() {
             ))}
 
             {!loading && revenueByCategory.length === 0 && (
-              <p className="text-sm text-slate-400 text-center py-8">No sales data yet.</p>
+              <p className="text-sm text-stone-400 text-center py-8">No sales data yet.</p>
             )}
 
             {!loading && revenueByCategory.map(({ name, revenue, pct }, i) => (
@@ -189,14 +189,14 @@ export default function AdminAnalyticsPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className={`w-2.5 h-2.5 rounded-full ${CAT_COLORS[i % CAT_COLORS.length]}`} />
-                    <span className="text-sm font-medium text-slate-700">{name}</span>
+                    <span className="text-sm font-medium text-stone-700">{name}</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-sm font-semibold text-slate-900">{fmtK(revenue)}</span>
-                    <span className="text-[10px] text-slate-400 ml-2">{pct}%</span>
+                    <span className="text-sm font-semibold text-stone-900">{fmtK(revenue)}</span>
+                    <span className="text-[10px] text-stone-400 ml-2">{pct}%</span>
                   </div>
                 </div>
-                <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div className="h-2 bg-stone-100 rounded-full overflow-hidden">
                   <div className={`h-full ${CAT_COLORS[i % CAT_COLORS.length]} rounded-full transition-all`}
                     style={{ width: `${pct}%` }} />
                 </div>
@@ -204,19 +204,19 @@ export default function AdminAnalyticsPage() {
             ))}
 
             {!loading && revenueByCategory.length > 0 && (
-              <div className="pt-3 border-t border-slate-100 flex justify-between">
-                <span className="text-xs text-slate-400">Total GMV</span>
-                <span className="text-sm font-bold text-slate-900">{fmtK(totalCatRev)}</span>
+              <div className="pt-3 border-t border-stone-100 flex justify-between">
+                <span className="text-xs text-stone-400">Total GMV</span>
+                <span className="text-sm font-bold text-stone-900">{fmtK(totalCatRev)}</span>
               </div>
             )}
           </CardContent>
         </Card>
 
         {/* Users by country */}
-        <Card className="border-slate-200/60 shadow-sm bg-white/90">
-          <CardHeader className="border-b border-slate-100 pb-4">
-            <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-              <Globe className="w-4 h-4 text-slate-400" />
+        <Card className="border-stone-200/60 shadow-sm bg-white/90">
+          <CardHeader className="border-b border-stone-100 pb-4">
+            <h3 className="font-semibold text-stone-900 flex items-center gap-2">
+              <Globe className="w-4 h-4 text-stone-400" />
               Users by Country
             </h3>
           </CardHeader>
@@ -232,31 +232,31 @@ export default function AdminAnalyticsPage() {
             ))}
 
             {!loading && topCountries.length === 0 && (
-              <p className="text-sm text-slate-400 text-center py-8">
+              <p className="text-sm text-stone-400 text-center py-8">
                 No country data yet. Add country fields to user profiles.
               </p>
             )}
 
             {!loading && topCountries.map(({ country, users, orders, pct }, i) => (
               <div key={country} className="flex items-center gap-4">
-                <div className="w-5 h-5 rounded-md bg-slate-100 flex items-center justify-center text-[10px] text-slate-500 font-semibold shrink-0">
+                <div className="w-5 h-5 rounded-md bg-stone-100 flex items-center justify-center text-[10px] text-stone-500 font-semibold shrink-0">
                   {i + 1}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between mb-1">
-                    <span className="text-sm font-medium text-slate-700">{country}</span>
+                    <span className="text-sm font-medium text-stone-700">{country}</span>
                     <div className="text-right">
-                      <span className="text-sm font-semibold text-slate-900">{users.toLocaleString()}</span>
-                      <span className="text-[10px] text-slate-400 ml-1">users</span>
+                      <span className="text-sm font-semibold text-stone-900">{users.toLocaleString()}</span>
+                      <span className="text-[10px] text-stone-400 ml-1">users</span>
                     </div>
                   </div>
-                  <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full"
+                  <div className="h-1.5 bg-stone-100 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-rose-500 to-pink-500 rounded-full"
                       style={{ width: `${pct}%` }} />
                   </div>
-                  <p className="text-[9px] text-slate-400 mt-1">{orders.toLocaleString()} orders</p>
+                  <p className="text-[9px] text-stone-400 mt-1">{orders.toLocaleString()} orders</p>
                 </div>
-                <span className="text-xs font-semibold text-slate-500 w-8 text-right shrink-0">{pct}%</span>
+                <span className="text-xs font-semibold text-stone-500 w-8 text-right shrink-0">{pct}%</span>
               </div>
             ))}
           </CardContent>

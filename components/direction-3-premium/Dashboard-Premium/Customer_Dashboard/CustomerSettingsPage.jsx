@@ -305,7 +305,7 @@ export default function CustomerSettingsPage() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-          <p className="text-sm text-gray-500">Loading your profile...</p>
+          <p className="text-sm text-stone-500">Loading your profile...</p>
         </div>
       </div>
     );
@@ -315,8 +315,8 @@ export default function CustomerSettingsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
-        <p className="text-gray-600 mt-1">
+        <h1 className="text-3xl font-bold text-stone-900">Settings</h1>
+        <p className="text-stone-600 mt-1">
           Manage your account and preferences
         </p>
       </div>
@@ -345,8 +345,8 @@ export default function CustomerSettingsPage() {
       )}
 
       {/* Tabs */}
-      <div className="bg-white rounded-2xl border border-slate-200/60 shadow-sm">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 p-4 border-b border-gray-200">
+      <div className="bg-white rounded-2xl border border-stone-200/60 shadow-sm">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 p-4 border-b border-stone-200">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -357,7 +357,7 @@ export default function CustomerSettingsPage() {
                 className={`flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium transition-all duration-300 ${
                   isActive
                     ? "bg-blue-600 text-white shadow-lg"
-                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                    : "text-stone-600 hover:text-stone-900 hover:bg-stone-100"
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -372,8 +372,8 @@ export default function CustomerSettingsPage() {
           {activeTab === "profile" && (
             <div className="space-y-8">
               {/* Avatar Section */}
-              <div className="border-b border-gray-200 pb-8">
-                <h3 className="text-lg font-bold text-gray-900 mb-6">
+              <div className="border-b border-stone-200 pb-8">
+                <h3 className="text-lg font-bold text-stone-900 mb-6">
                   Profile Picture
                 </h3>
 
@@ -399,7 +399,7 @@ export default function CustomerSettingsPage() {
                           className="rounded-full object-cover border-4 border-blue-200 h-auto w-auto"
                         />
                       ) : (
-                        <div className="w-32 h-32 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center border-4 border-blue-200">
+                        <div className="w-32 h-32 rounded-full bg-gradient-to-br from-rose-400 to-rose-600 flex items-center justify-center border-4 border-blue-200">
                           <User className="w-16 h-16 text-white" />
                         </div>
                       )}
@@ -409,13 +409,13 @@ export default function CustomerSettingsPage() {
                   {/* Upload Section */}
                   <div className="flex-1">
                     <div className="space-y-4">
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-stone-600">
                         Upload a profile picture. Maximum size: 5MB. Supported
                         formats: JPG, PNG, GIF
                       </p>
 
                       <div className="flex flex-col gap-3">
-                        <label className="flex items-center justify-center px-6 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-500 transition-colors">
+                        <label className="flex items-center justify-center px-6 py-3 border-2 border-dashed border-stone-300 rounded-lg cursor-pointer hover:border-blue-500 transition-colors">
                           <input
                             type="file"
                             accept="image/*"
@@ -423,7 +423,7 @@ export default function CustomerSettingsPage() {
                             className="hidden"
                             disabled={uploadingAvatar}
                           />
-                          <div className="flex items-center gap-2 text-gray-600 hover:text-gray-900">
+                          <div className="flex items-center gap-2 text-stone-600 hover:text-stone-900">
                             <Upload className="w-5 h-5" />
                             <span>Choose an image</span>
                           </div>
@@ -473,7 +473,7 @@ export default function CustomerSettingsPage() {
 
               {/* Personal Information Section */}
               <div>
-                <h3 className="text-lg font-bold text-gray-900 mb-6">
+                <h3 className="text-lg font-bold text-stone-900 mb-6">
                   Personal Information
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -489,10 +489,10 @@ export default function CustomerSettingsPage() {
                     { label: "Country", name: "country", type: "text" },
                   ].map(({ label, name, type, disabled }) => (
                     <div key={name}>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-stone-700 mb-2">
                         {label}
                         {disabled && (
-                          <span className="ml-2 text-xs text-gray-400">
+                          <span className="ml-2 text-xs text-stone-400">
                             (cannot be changed)
                           </span>
                         )}
@@ -503,14 +503,14 @@ export default function CustomerSettingsPage() {
                         value={profileData[name]}
                         onChange={handleProfileChange}
                         disabled={disabled}
-                        className="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full px-4 py-2.5 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
                       />
                     </div>
                   ))}
 
                   {/* Bio — full width */}
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-stone-700 mb-2">
                       Bio
                     </label>
                     <textarea
@@ -519,7 +519,7 @@ export default function CustomerSettingsPage() {
                       onChange={handleProfileChange}
                       rows={3}
                       placeholder="Tell us a little about yourself..."
-                      className="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                      className="w-full px-4 py-2.5 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                     />
                   </div>
                 </div>
@@ -543,7 +543,7 @@ export default function CustomerSettingsPage() {
           {/* ── Password Tab ── */}
           {activeTab === "password" && (
             <div className="space-y-6">
-              <h3 className="text-lg font-bold text-gray-900">
+              <h3 className="text-lg font-bold text-stone-900">
                 Change Password
               </h3>
 
@@ -565,7 +565,7 @@ export default function CustomerSettingsPage() {
 
               <div className="space-y-4 max-w-md">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-stone-700 mb-2">
                     New Password
                   </label>
                   <div className="relative">
@@ -574,12 +574,12 @@ export default function CustomerSettingsPage() {
                       name="newPassword"
                       value={passwordData.newPassword}
                       onChange={handlePasswordChange}
-                      className="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10"
+                      className="w-full px-4 py-2.5 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 pr-10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowNewPassword(!showNewPassword)}
-                      className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+                      className="absolute right-3 top-3 text-stone-400 hover:text-stone-600"
                     >
                       {showNewPassword ? (
                         <EyeOff className="w-5 h-5" />
@@ -591,7 +591,7 @@ export default function CustomerSettingsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-stone-700 mb-2">
                     Confirm Password
                   </label>
                   <input
@@ -599,7 +599,7 @@ export default function CustomerSettingsPage() {
                     name="confirmPassword"
                     value={passwordData.confirmPassword}
                     onChange={handlePasswordChange}
-                    className="w-full px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-2.5 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
@@ -622,7 +622,7 @@ export default function CustomerSettingsPage() {
           {/* ── Notifications Tab ── */}
           {activeTab === "notifications" && (
             <div className="space-y-6">
-              <h3 className="text-lg font-bold text-gray-900">
+              <h3 className="text-lg font-bold text-stone-900">
                 Notification Preferences
               </h3>
               <div className="space-y-4">
@@ -661,11 +661,11 @@ export default function CustomerSettingsPage() {
                 ].map((item) => (
                   <div
                     key={item.key}
-                    className="flex items-start justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-all duration-300"
+                    className="flex items-start justify-between p-4 bg-stone-50 rounded-lg hover:bg-stone-100 transition-all duration-300"
                   >
                     <div>
-                      <p className="font-medium text-gray-900">{item.label}</p>
-                      <p className="text-sm text-gray-600 mt-1">
+                      <p className="font-medium text-stone-900">{item.label}</p>
+                      <p className="text-sm text-stone-600 mt-1">
                         {item.description}
                       </p>
                     </div>
@@ -676,7 +676,7 @@ export default function CustomerSettingsPage() {
                         onChange={() => handleNotificationChange(item.key)}
                         className="sr-only peer"
                       />
-                      <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600" />
+                      <div className="w-11 h-6 bg-stone-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600" />
                     </label>
                   </div>
                 ))}
@@ -697,7 +697,7 @@ export default function CustomerSettingsPage() {
           {/* ── Privacy Tab ── */}
           {activeTab === "privacy" && (
             <div className="space-y-6">
-              <h3 className="text-lg font-bold text-gray-900">
+              <h3 className="text-lg font-bold text-stone-900">
                 Privacy & Security
               </h3>
               <div className="space-y-4">

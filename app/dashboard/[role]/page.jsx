@@ -18,7 +18,7 @@ export default async function DashboardRoleHome({ params }) {
   // Validate role
   const validRoles = ["customer", "creator", "admin"];
   if (!validRoles.includes(role)) {
-    return notFound();
+    notFound();
   }
 
   // Redirect to overview tab

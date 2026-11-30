@@ -30,10 +30,11 @@ export async function POST(request) {
       .select('id')
       .eq('user_id', user.id)
       .eq('product_id', productId)
-      .single();
+      .maybeSingle();
 
     if (existing) {
-      return Response.json({ error: 'Already in wishlist' }, { status: 400 });
+      // Adding twice is harmless: report success with the existing row
+      return Response.json({ success: true, item: existing, message: 'Already in wishlist' });
     }
 
     const { data, error } = await supabase

@@ -3,69 +3,75 @@
 @tailwind utilities;
 
 /* ============================= */
-/* Shadcn theme variables        */
+/* Design tokens (shadcn + brand) */
 /* ============================= */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 40 33% 97%;
+    --foreground: 270 28% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 270 28% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 270 28% 10%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 270 28% 11%;
+    --primary-foreground: 38 45% 95%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 36 30% 93%;
+    --secondary-foreground: 270 28% 14%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 36 26% 93%;
+    --muted-foreground: 270 8% 40%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 346 80% 96%;
+    --accent-foreground: 346 70% 38%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 34 22% 88%;
+    --input: 34 22% 86%;
+    --ring: 346 77% 55%;
 
-    --radius: 0.5rem;
+    --brand: 346 77% 55%;
+    --brand-foreground: 0 0% 100%;
+
+    --radius: 0.75rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --background: 270 28% 7%;
+    --foreground: 38 45% 95%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 270 24% 10%;
+    --card-foreground: 38 45% 95%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 270 24% 10%;
+    --popover-foreground: 38 45% 95%;
 
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 38 45% 95%;
+    --primary-foreground: 270 28% 11%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 270 18% 16%;
+    --secondary-foreground: 38 45% 95%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 270 18% 16%;
+    --muted-foreground: 270 10% 66%;
 
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 346 40% 20%;
+    --accent-foreground: 346 80% 85%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    --border: 270 16% 20%;
+    --input: 270 16% 20%;
+    --ring: 346 77% 62%;
+
+    --brand: 346 77% 60%;
+    --brand-foreground: 0 0% 100%;
   }
 }
 
@@ -78,47 +84,69 @@
   }
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
   }
-
   body {
-    @apply bg-background text-foreground;
-    min-width: 320px;
-    font-feature-settings: "ss01" on, "cv11" on;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv11", "ss01";
   }
-
-  button, a, input, select, textarea {
-    -webkit-tap-highlight-color: transparent;
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
   }
-
-  :focus-visible {
-    outline: 2px solid #e8798f;
-    outline-offset: 3px;
-  }
-
   ::selection {
-    background: rgba(232, 121, 143, .22);
+    background: hsl(var(--brand) / 0.22);
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+  img {
+    @apply select-none;
   }
 }
 
-@layer utilities {
-  .animate-fade-in-up {
-    animation: fade-in-up .45s ease both;
+/* ============================= */
+/* Small shared utilities        */
+/* ============================= */
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
-
-  @keyframes fade-in-up {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-brand;
   }
+  .skeleton {
+    @apply relative overflow-hidden rounded-lg bg-muted;
+  }
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0 -translate-x-full animate-shimmer;
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.6),
+      transparent
+    );
+  }
+}
 
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      scroll-behavior: auto !important;
-      animation-duration: .01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: .01ms !important;
-    }
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  .btn-ink {
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-7 text-sm font-semibold text-cream shadow-soft transition hover:bg-brand hover:shadow-glow;
   }
 }

@@ -154,8 +154,8 @@ async function saveImages(supabase, productId, images, productName) {
 export async function GET(request) {
   try {
     const searchParams = request.nextUrl.searchParams;
-    const page        = parseInt(searchParams.get('page') || '1');
-    const limit       = parseInt(searchParams.get('limit') || '120');
+    const page        = Math.max(parseInt(searchParams.get('page') || '1', 10) || 1, 1);
+    const limit       = Math.min(Math.max(parseInt(searchParams.get('limit') || '60', 10) || 60, 1), 100);
     const offset      = (page - 1) * limit;
     const creatorOnly = searchParams.get('creator_only') === 'true';
     const search      = searchParams.get('search');
@@ -227,17 +227,6 @@ export async function POST(request) {
     catch (err) { return NextResponse.json({ error: err.message }, { status: err.status || 401 }); }
     const { supabase, user } = auth;
 
-     const { data: userProfile, error: profileError } = await supabase
-      .from('profiles')  // or wherever you store user profiles
-      .select('business_name')
-      .eq('id', user.id)
-      .single();
-
-    if (profileError) {
-      console.error('Error fetching user profile:', profileError);
-      // Continue anyway, business_name will be null
-    }
-
     let body;
     try { body = await request.json(); }
     catch { return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 }); }
@@ -262,11 +251,11 @@ export async function POST(request) {
       return NextResponse.json({ error: 'A product with this slug already exists' }, { status: 400 });
     }
 
-    // Force status to 'pending' regardless of what the client sends
-    const productData = { 
-      ...buildProductData(body, user.id), 
+    // Force status to 'pending' regardless of what the client sends.
+    // (business_name is derived from the creator profile on read, it is not a products column.)
+    const productData = {
+      ...buildProductData(body, user.id),
       status: 'pending',
-      business_name: userProfile?.business_name || null  
     };
 
     const { data: product, error: createError } = await supabase
@@ -292,7 +281,6 @@ export async function POST(request) {
       }, { status: 201 });
     }
 
-    console.log('✅ Product created (pending review):', product.id);
     return NextResponse.json({
       success: true,
       product: { ...product, product_images: savedImages },
@@ -445,7 +433,6 @@ export async function PATCH(request) {
       savedImages = imgs || [];
     }
 
-    console.log('✅ Product updated:', product.id);
     return NextResponse.json({
       success: true,
       product: { ...product, product_images: savedImages },
@@ -496,7 +483,6 @@ export async function DELETE(request) {
       );
     }
 
-    console.log('✅ Product hard-deleted:', id);
     return NextResponse.json({ success: true, id });
   } catch (error) {
     console.error('DELETE /api/products error:', error);
@@ -583,7 +569,6 @@ export async function PUT(request) {
       );
     }
 
-    console.log(`✅ ${saved.length} ${resource} saved for product ${id}`);
     return NextResponse.json({ success: true, [resource]: saved });
   } catch (error) {
     console.error('PUT /api/products error:', error);

@@ -18,7 +18,7 @@ import Image from "next/image";
 const Toggle = ({ checked, onChange }) => (
   <button
     onClick={onChange}
-    className={`w-10 h-6 rounded-full transition-colors relative shrink-0 ${checked ? "bg-slate-900" : "bg-slate-200"}`}
+    className={`w-10 h-6 rounded-full transition-colors relative shrink-0 ${checked ? "bg-stone-900" : "bg-stone-200"}`}
   >
     <div className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-all ${checked ? "left-5" : "left-1"}`} />
   </button>
@@ -191,8 +191,8 @@ export default function AdminSettingsPage() {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-8 h-8 animate-spin text-slate-400" />
-          <p className="text-sm text-slate-500">Loading settings...</p>
+          <Loader2 className="w-8 h-8 animate-spin text-stone-400" />
+          <p className="text-sm text-stone-500">Loading settings...</p>
         </div>
       </div>
     );
@@ -204,10 +204,10 @@ export default function AdminSettingsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl sm:text-2xl font-semibold text-slate-900">Platform Settings</h2>
-          <p className="text-xs text-slate-500 mt-0.5">Configure Premium platform behaviour</p>
+          <h2 className="text-xl sm:text-2xl font-semibold text-stone-900">Platform Settings</h2>
+          <p className="text-xs text-stone-500 mt-0.5">Configure Premium platform behaviour</p>
         </div>
-        <Button onClick={handleSave} className="bg-gradient-to-r from-slate-900 to-slate-700 text-white rounded-full gap-2 text-sm">
+        <Button onClick={handleSave} className="bg-gradient-to-r from-stone-900 to-stone-700 text-white rounded-full gap-2 text-sm">
           {saved ? <CheckCircle2 className="w-4 h-4" /> : <Save className="w-4 h-4" />}
           {saved ? "Saved!" : "Save Changes"}
         </Button>
@@ -220,17 +220,17 @@ export default function AdminSettingsPage() {
       )}
 
       {/* ── Admin Profile ── */}
-      <Card className="border-slate-200/60 shadow-sm bg-white/90">
-        <CardHeader className="border-b border-slate-100 pb-4">
-          <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-            <User className="w-4 h-4 text-slate-400" /> Admin Profile
+      <Card className="border-stone-200/60 shadow-sm bg-white/90">
+        <CardHeader className="border-b border-stone-100 pb-4">
+          <h3 className="font-semibold text-stone-900 flex items-center gap-2">
+            <User className="w-4 h-4 text-stone-400" /> Admin Profile
           </h3>
         </CardHeader>
         <CardContent className="pt-5 space-y-6">
 
           {/* Avatar upload */}
-          <div className="border-b border-slate-100 pb-6">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-4">Profile Picture</p>
+          <div className="border-b border-stone-100 pb-6">
+            <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-4">Profile Picture</p>
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
               <div className="shrink-0">
                 {avatarPreview ? (
@@ -240,17 +240,17 @@ export default function AdminSettingsPage() {
                   <Image src={avatarUrl} alt="Avatar" width={80} height={80}
                     className="w-20 h-20 rounded-2xl object-cover shadow-md" />
                 ) : (
-                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-xl font-bold shadow-md">
+                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center text-white text-xl font-bold shadow-md">
                     {avatarInitials}
                   </div>
                 )}
               </div>
               <div className="flex-1 space-y-3">
-                <p className="text-xs text-slate-400">JPG, PNG or GIF · Max 5MB</p>
-                <label className="flex items-center justify-center gap-2 px-4 py-2 border-2 border-dashed border-slate-200 rounded-xl cursor-pointer hover:border-slate-400 transition-colors w-fit">
+                <p className="text-xs text-stone-400">JPG, PNG or GIF · Max 5MB</p>
+                <label className="flex items-center justify-center gap-2 px-4 py-2 border-2 border-dashed border-stone-200 rounded-xl cursor-pointer hover:border-stone-400 transition-colors w-fit">
                   <input type="file" accept="image/*" onChange={handleAvatarFileChange} className="hidden" disabled={uploadingAvatar} />
-                  <Upload className="w-4 h-4 text-slate-400" />
-                  <span className="text-xs text-slate-500 font-medium">Choose image</span>
+                  <Upload className="w-4 h-4 text-stone-400" />
+                  <span className="text-xs text-stone-500 font-medium">Choose image</span>
                 </label>
                 {avatarFile && (
                   <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 rounded-lg w-fit">
@@ -275,27 +275,27 @@ export default function AdminSettingsPage() {
           {/* Profile fields */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Full Name</Label>
-              <Input value={adminName} onChange={e => setAdminName(e.target.value)} className="text-sm border-slate-200 focus:border-slate-400" />
+              <Label className="text-xs text-stone-500">Full Name</Label>
+              <Input value={adminName} onChange={e => setAdminName(e.target.value)} className="text-sm border-stone-200 focus:border-stone-400" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Phone Number</Label>
-              <Input type="tel" value={adminPhone} onChange={e => setAdminPhone(e.target.value)} placeholder="+91 00000 00000" className="text-sm border-slate-200 focus:border-slate-400" />
+              <Label className="text-xs text-stone-500">Phone Number</Label>
+              <Input type="tel" value={adminPhone} onChange={e => setAdminPhone(e.target.value)} placeholder="+91 00000 00000" className="text-sm border-stone-200 focus:border-stone-400" />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label className="text-xs text-slate-500">Email Address</Label>
-              <Input type="email" value={adminEmail} readOnly className="text-sm border-slate-200 bg-slate-50 text-slate-400" />
-              <p className="text-[10px] text-slate-400">Email changes require re-authentication.</p>
+              <Label className="text-xs text-stone-500">Email Address</Label>
+              <Input type="email" value={adminEmail} readOnly className="text-sm border-stone-200 bg-stone-50 text-stone-400" />
+              <p className="text-[10px] text-stone-400">Email changes require re-authentication.</p>
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label className="text-xs text-slate-500">Bio</Label>
+              <Label className="text-xs text-stone-500">Bio</Label>
               <textarea value={adminBio} onChange={e => setAdminBio(e.target.value)} rows={3}
-                className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-slate-400 resize-none text-slate-700" />
+                className="w-full text-sm border border-stone-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-stone-400 resize-none text-stone-700" />
             </div>
           </div>
 
           <button onClick={handleSaveProfile} disabled={saving}
-            className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            className="flex items-center gap-2 px-5 py-2.5 bg-stone-900 hover:bg-stone-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
             {saving
               ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</>
               : profileSaved
@@ -306,10 +306,10 @@ export default function AdminSettingsPage() {
       </Card>
 
       {/* ── Change Password ── */}
-      <Card className="border-slate-200/60 shadow-sm bg-white/90">
-        <CardHeader className="border-b border-slate-100 pb-4">
-          <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-            <Lock className="w-4 h-4 text-slate-400" /> Change Password
+      <Card className="border-stone-200/60 shadow-sm bg-white/90">
+        <CardHeader className="border-b border-stone-100 pb-4">
+          <h3 className="font-semibold text-stone-900 flex items-center gap-2">
+            <Lock className="w-4 h-4 text-stone-400" /> Change Password
           </h3>
         </CardHeader>
         <CardContent className="pt-5 space-y-5">
@@ -327,40 +327,40 @@ export default function AdminSettingsPage() {
           )}
           <div className="space-y-4 max-w-md">
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">New Password</Label>
+              <Label className="text-xs text-stone-500">New Password</Label>
               <div className="relative">
                 <Input
                   type={showNewPassword ? "text" : "password"}
                   value={passwordData.newPassword}
                   onChange={e => { setPasswordData(p => ({ ...p, newPassword: e.target.value })); setPasswordError(""); }}
-                  className="text-sm border-slate-200 pr-10"
+                  className="text-sm border-stone-200 pr-10"
                   placeholder="Min. 6 characters"
                 />
                 <button type="button" onClick={() => setShowNewPassword(v => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600">
                   {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Confirm Password</Label>
+              <Label className="text-xs text-stone-500">Confirm Password</Label>
               <div className="relative">
                 <Input
                   type={showConfirmPassword ? "text" : "password"}
                   value={passwordData.confirmPassword}
                   onChange={e => { setPasswordData(p => ({ ...p, confirmPassword: e.target.value })); setPasswordError(""); }}
-                  className="text-sm border-slate-200 pr-10"
+                  className="text-sm border-stone-200 pr-10"
                   placeholder="Repeat new password"
                 />
                 <button type="button" onClick={() => setShowConfirmPassword(v => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600">
                   {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
           </div>
           <button onClick={handleChangePassword} disabled={savingPassword}
-            className="flex items-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-slate-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            className="flex items-center gap-2 px-5 py-2.5 bg-stone-900 hover:bg-stone-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
             {savingPassword
               ? <><Loader2 className="w-4 h-4 animate-spin" /> Updating...</>
               : <><Lock className="w-4 h-4" /> Change Password</>}
@@ -369,25 +369,25 @@ export default function AdminSettingsPage() {
       </Card>
 
       {/* ── General ── */}
-      <Card className="border-slate-200/60 shadow-sm bg-white/90">
-        <CardHeader className="border-b border-slate-100 pb-4">
-          <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-            <Settings className="w-4 h-4 text-slate-400" /> General
+      <Card className="border-stone-200/60 shadow-sm bg-white/90">
+        <CardHeader className="border-b border-stone-100 pb-4">
+          <h3 className="font-semibold text-stone-900 flex items-center gap-2">
+            <Settings className="w-4 h-4 text-stone-400" /> General
           </h3>
         </CardHeader>
         <CardContent className="pt-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Platform Name</Label>
-              <Input value={general.platformName} onChange={e => setGeneral(g => ({ ...g, platformName: e.target.value }))} className="text-sm border-slate-200" />
+              <Label className="text-xs text-stone-500">Platform Name</Label>
+              <Input value={general.platformName} onChange={e => setGeneral(g => ({ ...g, platformName: e.target.value }))} className="text-sm border-stone-200" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Domain</Label>
-              <Input value={general.domain} onChange={e => setGeneral(g => ({ ...g, domain: e.target.value }))} className="text-sm border-slate-200 font-mono" />
+              <Label className="text-xs text-stone-500">Domain</Label>
+              <Input value={general.domain} onChange={e => setGeneral(g => ({ ...g, domain: e.target.value }))} className="text-sm border-stone-200 font-mono" />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label className="text-xs text-slate-500">Support Email</Label>
-              <Input type="email" value={general.supportEmail} onChange={e => setGeneral(g => ({ ...g, supportEmail: e.target.value }))} className="text-sm border-slate-200" />
+              <Label className="text-xs text-stone-500">Support Email</Label>
+              <Input type="email" value={general.supportEmail} onChange={e => setGeneral(g => ({ ...g, supportEmail: e.target.value }))} className="text-sm border-stone-200" />
             </div>
           </div>
           <div className="space-y-2 pt-1">
@@ -397,18 +397,18 @@ export default function AdminSettingsPage() {
               { key: "requireKYC",      label: "Require KYC Verification", desc: "Mandate KYC before first payout",      danger: false },
             ].map(({ key, label, desc, danger }) => (
               <div key={key} className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${
-                danger && general[key] ? "border-rose-200 bg-rose-50/30" : "border-slate-100 hover:border-slate-200"
+                danger && general[key] ? "border-rose-200 bg-rose-50/30" : "border-stone-100 hover:border-stone-200"
               }`}>
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium text-slate-800">{label}</p>
+                    <p className="text-sm font-medium text-stone-800">{label}</p>
                     {danger && general[key] && (
                       <Badge className="bg-rose-100 text-rose-700 border-0 text-[10px] gap-1">
                         <AlertTriangle className="w-2.5 h-2.5" /> Active
                       </Badge>
                     )}
                   </div>
-                  <p className="text-[10px] text-slate-400">{desc}</p>
+                  <p className="text-[10px] text-stone-400">{desc}</p>
                 </div>
                 <Toggle checked={general[key]} onChange={() => setGeneral(g => ({ ...g, [key]: !g[key] }))} />
               </div>
@@ -418,53 +418,53 @@ export default function AdminSettingsPage() {
       </Card>
 
       {/* ── Fees ── */}
-      <Card className="border-slate-200/60 shadow-sm bg-white/90">
-        <CardHeader className="border-b border-slate-100 pb-4">
-          <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-            <Percent className="w-4 h-4 text-slate-400" /> Commission & Fees
+      <Card className="border-stone-200/60 shadow-sm bg-white/90">
+        <CardHeader className="border-b border-stone-100 pb-4">
+          <h3 className="font-semibold text-stone-900 flex items-center gap-2">
+            <Percent className="w-4 h-4 text-stone-400" /> Commission & Fees
           </h3>
         </CardHeader>
         <CardContent className="pt-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Platform Commission (%)</Label>
+              <Label className="text-xs text-stone-500">Platform Commission (%)</Label>
               <div className="relative">
                 <Input type="number" value={fees.commissionPct}
                   onChange={e => setFees(f => ({ ...f, commissionPct: e.target.value }))}
-                  className="text-sm border-slate-200 pr-8" />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
+                  className="text-sm border-stone-200 pr-8" />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">%</span>
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Payment Processing (%)</Label>
+              <Label className="text-xs text-stone-500">Payment Processing (%)</Label>
               <div className="relative">
                 <Input type="number" value={fees.paymentProcessingFee}
                   onChange={e => setFees(f => ({ ...f, paymentProcessingFee: e.target.value }))}
-                  className="text-sm border-slate-200 pr-8" />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
+                  className="text-sm border-stone-200 pr-8" />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400">%</span>
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Min Payout Amount (₹)</Label>
+              <Label className="text-xs text-stone-500">Min Payout Amount (₹)</Label>
               <Input type="number" value={fees.minPayoutAmount}
                 onChange={e => setFees(f => ({ ...f, minPayoutAmount: e.target.value }))}
-                className="text-sm border-slate-200" />
+                className="text-sm border-stone-200" />
             </div>
           </div>
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
-            <p className="text-xs text-slate-500">
+          <div className="p-3 rounded-xl bg-stone-50 border border-stone-200/60">
+            <p className="text-xs text-stone-500">
               Current effective rate:{" "}
-              <span className="font-semibold text-slate-800">
+              <span className="font-semibold text-stone-800">
                 {Number(fees.commissionPct) + Number(fees.paymentProcessingFee)}%
               </span>{" "}
               per transaction
-              {fees.gstIncluded && <span className="ml-2 text-slate-400">(18% GST included in creator price)</span>}
+              {fees.gstIncluded && <span className="ml-2 text-stone-400">(18% GST included in creator price)</span>}
             </p>
           </div>
-          <div className="flex items-center justify-between p-3 rounded-xl border border-slate-100">
+          <div className="flex items-center justify-between p-3 rounded-xl border border-stone-100">
             <div>
-              <p className="text-sm font-medium text-slate-800">GST Inclusive Pricing</p>
-              <p className="text-[10px] text-slate-400">Product prices include 18% GST</p>
+              <p className="text-sm font-medium text-stone-800">GST Inclusive Pricing</p>
+              <p className="text-[10px] text-stone-400">Product prices include 18% GST</p>
             </div>
             <Toggle checked={fees.gstIncluded} onChange={() => setFees(f => ({ ...f, gstIncluded: !f.gstIncluded }))} />
           </div>
@@ -472,10 +472,10 @@ export default function AdminSettingsPage() {
       </Card>
 
       {/* ── Feature Flags ── */}
-      <Card className="border-slate-200/60 shadow-sm bg-white/90">
-        <CardHeader className="border-b border-slate-100 pb-4">
-          <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-            <Zap className="w-4 h-4 text-slate-400" /> Feature Flags
+      <Card className="border-stone-200/60 shadow-sm bg-white/90">
+        <CardHeader className="border-b border-stone-100 pb-4">
+          <h3 className="font-semibold text-stone-900 flex items-center gap-2">
+            <Zap className="w-4 h-4 text-stone-400" /> Feature Flags
           </h3>
         </CardHeader>
         <CardContent className="pt-5 space-y-2">
@@ -487,10 +487,10 @@ export default function AdminSettingsPage() {
             { key: "referralProgram",      label: "Referral Program",      desc: "Buyer referral bonuses and tracking"        },
             { key: "subscriptionProducts", label: "Subscription Products", desc: "Allow recurring subscription products"      },
           ].map(({ key, label, desc }) => (
-            <div key={key} className="flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors">
+            <div key={key} className="flex items-center justify-between p-3 rounded-xl border border-stone-100 hover:border-stone-200 transition-colors">
               <div>
-                <p className="text-sm font-medium text-slate-800">{label}</p>
-                <p className="text-[10px] text-slate-400">{desc}</p>
+                <p className="text-sm font-medium text-stone-800">{label}</p>
+                <p className="text-[10px] text-stone-400">{desc}</p>
               </div>
               <Toggle checked={features[key]} onChange={() => setFeatures(f => ({ ...f, [key]: !f[key] }))} />
             </div>
@@ -499,19 +499,19 @@ export default function AdminSettingsPage() {
       </Card>
 
       {/* ── Security ── */}
-      <Card className="border-slate-200/60 shadow-sm bg-white/90">
-        <CardHeader className="border-b border-slate-100 pb-4">
-          <h3 className="font-semibold text-slate-900 flex items-center gap-2">
-            <Shield className="w-4 h-4 text-slate-400" /> Security
+      <Card className="border-stone-200/60 shadow-sm bg-white/90">
+        <CardHeader className="border-b border-stone-100 pb-4">
+          <h3 className="font-semibold text-stone-900 flex items-center gap-2">
+            <Shield className="w-4 h-4 text-stone-400" /> Security
           </h3>
         </CardHeader>
         <CardContent className="pt-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs text-slate-500">Session Timeout (minutes)</Label>
+              <Label className="text-xs text-stone-500">Session Timeout (minutes)</Label>
               <Input type="number" value={security.sessionTimeoutMins}
                 onChange={e => setSecurity(s => ({ ...s, sessionTimeoutMins: e.target.value }))}
-                className="text-sm border-slate-200" />
+                className="text-sm border-stone-200" />
             </div>
           </div>
           <div className="space-y-2">
@@ -520,10 +520,10 @@ export default function AdminSettingsPage() {
               { key: "ipWhitelist",       label: "IP Whitelist",           desc: "Restrict admin access to approved IPs only"  },
               { key: "auditLogs",         label: "Audit Logging",          desc: "Log all admin actions for compliance"        },
             ].map(({ key, label, desc }) => (
-              <div key={key} className="flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-slate-200 transition-colors">
+              <div key={key} className="flex items-center justify-between p-3 rounded-xl border border-stone-100 hover:border-stone-200 transition-colors">
                 <div>
-                  <p className="text-sm font-medium text-slate-800">{label}</p>
-                  <p className="text-[10px] text-slate-400">{desc}</p>
+                  <p className="text-sm font-medium text-stone-800">{label}</p>
+                  <p className="text-[10px] text-stone-400">{desc}</p>
                 </div>
                 <Toggle checked={security[key]} onChange={() => setSecurity(s => ({ ...s, [key]: !s[key] }))} />
               </div>

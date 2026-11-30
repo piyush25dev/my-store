@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
@@ -13,8 +13,8 @@ const ST = Math.sin(TILT);
 const D = THREE.MathUtils.damp;
 
 const PALETTE = ["#ef8aa3", "#f4b95a", "#f6efe6", "#a98bd6"]; // rose, amber, cream, lilac
-const PRODUCT_COUNT = 24; // matches "50+ Products"
-const STAR_COUNT = 1600; // matches "10K Creators"
+const PRODUCT_COUNT = 50; // matches "50+ Products"
+const STAR_COUNT = 10000; // matches "10K Creators"
 
 function mulberry32(a) {
   return () => {
@@ -65,8 +65,8 @@ function Galaxy({ focus, rm }) {
   const pts = useRef();
   const mat = useRef();
   const k = useRef(0);
-  const { pos, col } = useMemo(makeGalaxy, []);
-  const sprite = useMemo(makeSprite, []);
+  const { pos, col } = useMemo(() => makeGalaxy(), []);
+  const sprite = useMemo(() => makeSprite(), []);
 
   useFrame((_, dt) => {
     dt = Math.min(dt, 0.05);
@@ -271,7 +271,7 @@ function Rig({ focus, pointer, rm }) {
     g.rotation.x = D(g.rotation.x, -py * 0.1, 3, dt);
 
     // "Rating" warms the key light
-    const warm = focus.current === "rating" ? 1 : 0;
+    const warm = focus.current === "digital" ? 1 : 0;
     key.current.color.lerp(warm ? AMBER : WARM, 1 - Math.pow(0.001, dt));
     key.current.intensity = D(key.current.intensity, warm ? 2.8 : 1.2, 4, dt);
   });
@@ -291,11 +291,35 @@ function Rig({ focus, pointer, rm }) {
 }
 
 /* ------------------------------------------------------------------ export */
-export default function StoreHeaderScene({ focus }) {
+// If WebGL is unavailable (or the scene throws) the hero still looks fine without it.
+class SceneBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(err) {
+    console.warn("3D hero disabled:", err?.message);
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+export default function StoreHeaderScene(props) {
+  return (
+    <SceneBoundary>
+      <Scene {...props} />
+    </SceneBoundary>
+  );
+}
+
+function Scene({ focus }) {
   const wrap = useRef(null);
   const pointer = useRef({ x: 0, y: 0, active: false });
   const [visible, setVisible] = useState(true);
-  const [rm, setRm] = useState(false);
+  const [rm, setRm] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
 
   // Stop rendering while the header is scrolled out of view
   useEffect(() => {
@@ -306,7 +330,6 @@ export default function StoreHeaderScene({ focus }) {
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setRm(mq.matches);
     const on = (e) => setRm(e.matches);
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
@@ -318,12 +341,12 @@ export default function StoreHeaderScene({ focus }) {
         dpr={[1, 1.75]}
         frameloop={visible ? "always" : "never"}
         camera={{ position: [0, 0, 9], fov: 40 }}
-        gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}
+        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       >
         <PointerTracker pointer={pointer} />
         <Rig focus={focus} pointer={pointer} rm={rm} />
         {/* Built from light panels, so nothing is downloaded from a CDN */}
-        <Environment resolution={128} frames={1}>
+        <Environment resolution={256} frames={1}>
           <Lightformer form="rect" intensity={4} color="#ffe2c0" position={[-5, 3, -2]} scale={[8, 3, 1]} />
           <Lightformer form="rect" intensity={3} color="#ff9db5" position={[5, -2, 3]} scale={[6, 3, 1]} />
           <Lightformer form="ring" intensity={2} color="#ffffff" position={[0, 5, 5]} scale={4} />

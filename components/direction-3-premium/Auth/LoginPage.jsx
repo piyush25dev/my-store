@@ -1,317 +1,98 @@
-// app/auth/login/page.jsx - UPDATED for your profiles table
-// Works with your actual table structure
-
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/hooks/useAuth";
-import { Mail, Lock, Loader2, AlertCircle, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-
-// shadcn UI imports
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AuthShell, Field, safeRedirect } from "./AuthShell";
+
+// Where to send a signed-in user. Never invents a role: unknown means customer.
+async function destinationFor(user, redirect) {
+  const { data } = await supabase.from("profiles").select("user_role").eq("id", user.id).maybeSingle();
+  const role = ["customer", "creator", "admin"].includes(data?.user_role) ? data.user_role : "customer";
+  const target = safeRedirect(redirect);
+  // don't send someone into another role's dashboard
+  if (target && !(target.startsWith("/dashboard/") && !target.startsWith(`/dashboard/${role}`))) return target;
+  return `/dashboard/${role}/overview`;
+}
 
 export default function LoginPage() {
   const router = useRouter();
-  const { signIn, signInWithOAuth, loading, error: authError, user } = useAuth();
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
-  const [showPassword, setShowPassword] = useState(false);
+  const params = useSearchParams();
+  const redirect = params.get("redirect");
+  const { signIn, user, loading } = useAuth();
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [show, setShow] = useState(false);
   const [error, setError] = useState("");
-  const [localLoading, setLocalLoading] = useState(false);
-  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
+  // Already signed in? Skip the form.
   useEffect(() => {
-    const checkAuthAndRedirect = async () => {
-      // If user is already authenticated, redirect to their dashboard
-      if (user) {
-        try {
-          // Fetch user profile to get their role
-          const { data: profileData, error: profileError } = await supabase
-            .from("profiles")
-            .select("user_role")
-            .eq("id", user.id)
-            .single();
+    if (loading || !user || submitting) return;
+    destinationFor(user, redirect).then((to) => router.replace(to));
+  }, [user, loading, submitting, redirect, router]);
 
-          if (profileError) {
-            console.error("Profile fetch error:", profileError);
-            
-            // If profile doesn't exist, create one with default values
-            if (profileError.code === "PGRST116" || profileError.code === "406") {
-              console.log("Profile not found, creating default profile...");
-              const { error: createError } = await supabase.from("profiles").insert({
-                id: user.id,
-                display_name: user.email?.split("@")[0] || "User",
-                user_role: user.user_metadata?.user_role === "creator" ? "creator" : "customer",
-                is_verified: false,
-                created_at: new Date().toISOString(),
-                updated_at: new Date().toISOString(),
-              });
-              
-              if (createError) {
-                console.error("Failed to create profile:", createError);
-              }
-              
-              router.replace(`/dashboard/${user.user_metadata?.user_role === "creator" ? "creator" : "customer"}/overview`);
-              return;
-            }
-            
-            // Other errors - default to creator dashboard
-            router.replace(`/dashboard/${user.user_metadata?.user_role === "creator" ? "creator" : "customer"}/overview`);
-            return;
-          }
-
-          const role = ["customer", "creator", "admin"].includes(profileData?.user_role) ? profileData.user_role : "customer";
-          router.replace(`/dashboard/${role}/overview`);
-        } catch (err) {
-          console.error("Error checking auth:", err);
-          // Default to creator dashboard on error
-          router.replace(`/dashboard/${user.user_metadata?.user_role === "creator" ? "creator" : "customer"}/overview`);
-        }
-      } else {
-        setCheckingAuth(false);
-      }
-    };
-
-    checkAuthAndRedirect();
-  }, [user, router]);
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  const onChange = (e) => {
+    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
     setError("");
   };
 
-  const validateForm = () => {
-    if (!formData.email.trim()) {
-      setError("Email is required");
-      return false;
-    }
-    if (!formData.email.includes("@")) {
-      setError("Please enter a valid email");
-      return false;
-    }
-    if (!formData.password) {
-      setError("Password is required");
-      return false;
-    }
-    if (formData.password.length < 6) {
-      setError("Password must be at least 6 characters");
-      return false;
-    }
-    return true;
-  };
-
-  const handleSubmit = async (e) => {
+  async function onSubmit(e) {
     e.preventDefault();
-    if (!validateForm()) return;
+    const email = form.email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setError("Please enter a valid email address.");
+    if (!form.password) return setError("Please enter your password.");
 
-    setLocalLoading(true);
-    try {
-      const { error, user } = await signIn(formData.email, formData.password);
-
-      if (error) {
-        setError(error || "Failed to sign in");
-        setLocalLoading(false);
-        return;
-      }
-
-      // ✅ Fetch profile with better error handling
-      const { data: profileData, error: profileError } = await supabase
-        .from("profiles")
-        .select("user_role")
-        .eq("id", user.id)
-        .single();
-
-      if (profileError) {
-        console.error("Profile fetch error:", profileError);
-        
-        // If profile doesn't exist, create one
-        if (profileError.code === "PGRST116" || profileError.code === "406") {
-          console.log("Creating profile for user:", user.id);
-          const { error: insertError } = await supabase.from("profiles").insert({
-            id: user.id,
-            display_name: user.email?.split("@")[0] || "User",
-            user_role: user.user_metadata?.user_role === "creator" ? "creator" : "customer",
-            is_verified: false,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          });
-          
-          if (insertError) {
-            console.error("Profile creation error:", insertError);
-          }
-          
-          router.push(`/dashboard/${user.user_metadata?.user_role === "creator" ? "creator" : "customer"}/overview`);
-          return;
-        }
-        
-        // For other errors, default to creator
-        router.push(`/dashboard/${user.user_metadata?.user_role === "creator" ? "creator" : "customer"}/overview`);
-        return;
-      }
-
-      const role = ["customer", "creator", "admin"].includes(profileData?.user_role) ? profileData.user_role : "customer";
-      router.push(`/dashboard/${role}/overview`);
-    } catch (err) {
-      console.error("Login error:", err);
-      setError(err.message || "An unexpected error occurred");
-      setLocalLoading(false);
+    setSubmitting(true);
+    const { error: authError, user: signedIn } = await signIn(email, form.password);
+    if (authError || !signedIn) {
+      setError(authError || "We couldn't sign you in.");
+      setSubmitting(false);
+      return;
     }
-  };
+    router.replace(await destinationFor(signedIn, redirect));
+  }
 
-  const handleOAuthSignIn = async (provider) => {
-    setLocalLoading(true);
-    try {
-      const { error } = await signInWithOAuth(provider);
-      if (error) {
-        setError(`Failed to sign in with ${provider}`);
-      }
-      // OAuth will redirect automatically via Supabase callback
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLocalLoading(false);
-    }
-  };
-
-  const isLoading = loading || localLoading;
-
-  if (checkingAuth) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto mb-4" />
-          <p className="text-gray-600">Checking authentication...</p>
-        </div>
-      </div>
-    );
+  if (loading || (user && !submitting)) {
+    return <div className="grid min-h-[60vh] place-items-center"><Loader2 className="size-8 animate-spin text-muted-foreground" aria-label="Loading" /></div>;
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-bold">Welcome Back</CardTitle>
-          <CardDescription>
-            Sign in to your Creator Studio account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {/* Error Message */}
-          {(error || authError) && (
-            <Alert variant="destructive" className="mb-6">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{error || authError}</AlertDescription>
-            </Alert>
-          )}
+    <AuthShell
+      title="Welcome back"
+      subtitle="Sign in to your account to continue."
+      footer={<>New here? <Link href="/auth/signup" className="font-semibold text-brand hover:underline">Create an account</Link></>}
+    >
+      {params.get("verified") === "true" && (
+        <p role="status" className="mb-6 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <CheckCircle2 className="mt-0.5 size-4 shrink-0" /> Account created. Confirm your email if asked, then sign in.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mb-6 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" /> {error}
+        </p>
+      )}
 
-          {/* Login Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Email Field */}
-            <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  placeholder="you@example.com"
-                  disabled={isLoading}
-                  className="pl-9"
-                />
-              </div>
-            </div>
-
-            {/* Password Field */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
-                <Link
-                  href="/auth/forgot-password"
-                  className="text-sm text-primary hover:underline"
-                >
-                  Forgot?
-                </Link>
-              </div>
-              <div className="relative">
-                <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  placeholder="••••••••"
-                  disabled={isLoading}
-                  className="pl-9 pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  disabled={isLoading}
-                  className="absolute right-3 top-3 text-muted-foreground hover:text-foreground transition disabled:opacity-50"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Sign In Button */}
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="w-full"
-              size="lg"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Signing in...
-                </>
-              ) : (
-                "Sign In"
-              )}
-            </Button>
-          </form>
-        </CardContent>
-        <CardFooter className="flex flex-col space-y-4">
-          <div className="text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{" "}
-            <Link href="/auth/signup" className="text-primary hover:underline">
-              Sign up
-            </Link>
+      <form onSubmit={onSubmit} className="space-y-5" noValidate>
+        <Field label="Email" id="email">
+          <Input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={onChange} disabled={submitting} />
+        </Field>
+        <Field label="Password" id="password">
+          <div className="relative">
+            <Input id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" placeholder="••••••••" value={form.password} onChange={onChange} disabled={submitting} className="pr-11" />
+            <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+              {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
           </div>
-          <div className="text-center text-xs text-muted-foreground">
-            By signing in, you agree to our Terms of Service and Privacy Policy
-          </div>
-        </CardFooter>
-      </Card>
-    </div>
+        </Field>
+        <button type="submit" disabled={submitting} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink text-base font-semibold text-cream shadow-soft transition hover:bg-brand hover:shadow-glow disabled:opacity-60">
+          {submitting ? <><Loader2 className="size-4 animate-spin" /> Signing in…</> : "Sign in"}
+        </button>
+      </form>
+    </AuthShell>
   );
 }

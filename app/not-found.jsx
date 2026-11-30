@@ -1,58 +1,23 @@
-// app/not-found.jsx
-"use client";
-
 import Link from "next/link";
-import { Home, ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { useRouter } from "next/navigation";
+import { Home } from "lucide-react";
+
+export const metadata = { title: "Page not found" };
 
 export default function NotFound() {
-  const router = useRouter();
-
   return (
-    <div className="flex h-screen items-center justify-center px-4 bg-gradient-to-br from-rose-400 to-pink-500">
-      <Card className="max-w-md w-full text-center shadow-2xl shadow-rose-500/30 border-0 bg-white/95 backdrop-blur-sm">
-        <CardHeader className="pt-8">
-          <div className="flex justify-center mb-2">
-            <div className="text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-pink-500">
-              404
-            </div>
-          </div>
-          <CardTitle className="text-2xl font-bold text-gray-900">
-            Page Not Found
-          </CardTitle>
-          <CardDescription className="text-gray-500">
-            The page you&apos;re looking for doesn&apos;t exist or has been moved.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="flex flex-col sm:flex-row items-center justify-center gap-3 pb-8">
-          <Button 
-            asChild 
-            className="w-full sm:w-auto bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white shadow-lg shadow-rose-500/30 hover:shadow-xl transition-all duration-300"
-          >
-            <Link href="/">
-              <Home className="mr-2 h-4 w-4" />
-              Back to Home
-            </Link>
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => router.back()}
-            className="w-full sm:w-auto border-rose-200 text-rose-600 hover:bg-rose-50 hover:border-rose-300 transition-all duration-300"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Go Back
-          </Button>
-        </CardContent>
-      </Card>
+    <div className="relative grid min-h-[calc(100vh-4rem)] place-items-center overflow-hidden bg-ink px-4 text-cream">
+      <div aria-hidden className="absolute -left-24 -top-24 size-96 rounded-full bg-brand/30 blur-3xl" />
+      <div aria-hidden className="absolute -bottom-24 -right-24 size-96 rounded-full bg-gold/20 blur-3xl" />
+      <div className="relative max-w-md text-center">
+        <p className="font-display text-[8rem] font-bold leading-none tracking-tight sm:text-[10rem]">
+          <span className="bg-gradient-to-r from-[#ef8aa3] to-gold bg-clip-text text-transparent">404</span>
+        </p>
+        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">This page wandered off</h1>
+        <p className="mt-3 text-cream/70">The page you&apos;re looking for doesn&apos;t exist or has moved.</p>
+        <Link href="/" className="group mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-cream px-7 font-semibold text-ink transition hover:bg-white">
+          <Home className="size-4" /> Back to the store
+        </Link>
+      </div>
     </div>
   );
 }

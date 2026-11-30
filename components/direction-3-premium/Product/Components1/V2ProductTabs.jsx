@@ -24,7 +24,7 @@ export function V2ProductTabs({ product }) {
       <Tabs defaultValue="description">
         <TabsList className="w-full flex flex-wrap md:grid md:grid-cols-5 h-auto gap-2 p-4 md:px-2">
           {["description", "highlights", "details", "reviews", "faq"].map((tab) => (
-            <TabsTrigger key={tab} value={tab} className="flex-shrink-0 md:w-full">
+            <TabsTrigger key={tab} value={tab} className="flex-shrink-0 capitalize md:w-full">
               {tab}
             </TabsTrigger>
           ))}
@@ -203,10 +203,10 @@ function ReviewsTab({ reviews, product }) {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-full bg-gradient-to-br from-rose-100 to-pink-100 border border-rose-200/60 flex items-center justify-center text-xs font-display font-semibold text-rose-700">
-                    {r.title.charAt(0)}
+                    {(r.title || "R").charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <p className="font-sans font-medium text-stone-800 text-sm">{r.title}</p>
+                    <p className="font-sans font-medium text-stone-800 text-sm">{r.title || "Verified review"}</p>
                     <div className="flex gap-0.5 mt-0.5">
                       {[...Array(5)].map((_, j) => (
                         <Star
@@ -233,8 +233,8 @@ function ReviewsTab({ reviews, product }) {
               <p className="font-sans text-sm text-stone-600 leading-relaxed">{r.review_text}</p>
               <div className="flex items-center gap-3 pt-1 pb-2">
                 <span className="text-xs text-stone-400">Helpful?</span>
-                <span className="text-xs text-stone-500">👍 {r.helpful_count}</span>
-                <span className="text-xs text-stone-500">👎 {r.unhelpful_count}</span>
+                <span className="text-xs text-stone-500">👍 {r.helpful_count ?? 0}</span>
+                <span className="text-xs text-stone-500">👎 {r.unhelpful_count ?? 0}</span>
               </div>
             </div>
           ))}

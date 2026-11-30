@@ -31,7 +31,6 @@ export default function CustomerWishlistPage() {
   // Get fresh token from Supabase (always gets current valid token)
   const getFreshToken = async () => {
     try {
-      console.log('[Wishlist] Getting fresh token from Supabase...');
 
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
 
@@ -45,9 +44,7 @@ export default function CustomerWishlistPage() {
         throw new Error('Not authenticated - please log in');
       }
 
-      console.log('[Wishlist] ✅ Fresh token obtained:', session.access_token.substring(0, 30) + '...');
 
-      localStorage.setItem('access_token', session.access_token);
 
       return session.access_token;
     } catch (err) {
@@ -61,7 +58,6 @@ export default function CustomerWishlistPage() {
     try {
       const token = await getFreshToken();
 
-      console.log(`[Wishlist] Fetching ${url}...`);
 
       const response = await fetch(url, {
         ...options,
@@ -72,11 +68,9 @@ export default function CustomerWishlistPage() {
         },
       });
 
-      console.log(`[Wishlist] Response status: ${response.status}`);
 
       if (response.status === 401) {
         console.error('[Wishlist] 401 Unauthorized - attempting to refresh token');
-        localStorage.removeItem('access_token');
 
         const { error: refreshError } = await supabase.auth.refreshSession();
         if (refreshError) {
@@ -93,7 +87,6 @@ export default function CustomerWishlistPage() {
       }
 
       const data = await response.json();
-      console.log(`[Wishlist] ✅ Data fetched`);
       return data;
     } catch (err) {
       console.error(`[Wishlist] Fetch error:`, err);
@@ -103,18 +96,17 @@ export default function CustomerWishlistPage() {
 
   useEffect(() => {
     loadWishlist();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadWishlist = async () => {
     try {
       setLoading(true);
       setError(null);
-      console.log('[Wishlist] Loading wishlist...');
 
       const data = await fetchWithFreshToken('/api/wishlist');
       const apiWishlist = data.wishlist || [];
 
-      console.log('[Wishlist] Raw data received:', apiWishlist);
 
       // Transform wishlist items from API response
       const transformedItems = apiWishlist.map((item, index) => {
@@ -162,7 +154,6 @@ export default function CustomerWishlistPage() {
       });
 
       setWishlistItems(transformedItems);
-      console.log('[Wishlist] ✅ Wishlist loaded:', transformedItems.length);
     } catch (err) {
       console.error('[Wishlist] Error loading wishlist:', err);
       setError(err.message || 'Failed to load wishlist');
@@ -173,9 +164,9 @@ export default function CustomerWishlistPage() {
 
   const getRandomGradient = () => {
     const gradients = [
-      'from-blue-400 to-blue-600',
+      'from-rose-400 to-rose-600',
       'from-green-400 to-green-600',
-      'from-purple-400 to-purple-600',
+      'from-pink-400 to-pink-600',
       'from-pink-400 to-pink-600',
       'from-yellow-400 to-yellow-600',
       'from-red-400 to-red-600',
@@ -186,7 +177,6 @@ export default function CustomerWishlistPage() {
   const handleRemoveFromWishlist = async (id) => {
     try {
       setDeleting(id);
-      console.log('[Wishlist] Removing item:', id);
 
       await fetchWithFreshToken(`/api/wishlist/${id}`, {
         method: 'DELETE',
@@ -194,7 +184,6 @@ export default function CustomerWishlistPage() {
 
       // Remove from UI
       setWishlistItems(wishlistItems.filter((item) => item.id !== id));
-      console.log('[Wishlist] ✅ Item removed');
     } catch (err) {
       console.error('[Wishlist] Error removing item:', err);
       setError(err.message || 'Failed to remove item');
@@ -219,13 +208,13 @@ export default function CustomerWishlistPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Your Wishlist</h1>
-          <p className="text-gray-600 mt-1">Save and manage your favorite items</p>
+          <h1 className="text-3xl font-bold text-stone-900">Your Wishlist</h1>
+          <p className="text-stone-600 mt-1">Save and manage your favorite items</p>
         </div>
         <div className="flex items-center justify-center py-12">
           <div className="text-center">
             <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
-            <p className="text-gray-600">Loading your wishlist...</p>
+            <p className="text-stone-600">Loading your wishlist...</p>
           </div>
         </div>
       </div>
@@ -236,8 +225,8 @@ export default function CustomerWishlistPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Your Wishlist</h1>
-        <p className="text-gray-600 mt-1">Save and manage your favorite items</p>
+        <h1 className="text-3xl font-bold text-stone-900">Your Wishlist</h1>
+        <p className="text-stone-600 mt-1">Save and manage your favorite items</p>
       </div>
 
       {/* Error Alert */}
@@ -278,27 +267,27 @@ export default function CustomerWishlistPage() {
       )}
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-slate-200/60 p-6 shadow-sm space-y-4">
+      <div className="bg-white rounded-2xl border border-stone-200/60 p-6 shadow-sm space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+            <Search className="absolute left-3 top-3 w-5 h-5 text-stone-400" />
             <input
               type="text"
               placeholder="Search wishlist..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
 
           {/* Category Filter */}
           <div className="relative">
-            <Filter className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+            <Filter className="absolute left-3 top-3 w-5 h-5 text-stone-400" />
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer"
+              className="w-full pl-10 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer"
             >
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
@@ -306,7 +295,7 @@ export default function CustomerWishlistPage() {
                 </option>
               ))}
             </select>
-            <ChevronDown className="absolute right-3 top-3 w-5 h-5 text-gray-400 pointer-events-none" />
+            <ChevronDown className="absolute right-3 top-3 w-5 h-5 text-stone-400 pointer-events-none" />
           </div>
 
           {/* Add All to Cart */}
@@ -323,10 +312,10 @@ export default function CustomerWishlistPage() {
           {filteredItems.map((item) => (
             <div
               key={item.id}
-              className="bg-white rounded-2xl border border-slate-200/60 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden group"
+              className="bg-white rounded-2xl border border-stone-200/60 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden group"
             >
               {/* Image */}
-              <div className="relative overflow-hidden h-48 w-full bg-gray-100">
+              <div className="relative overflow-hidden h-48 w-full bg-stone-100">
                 {item.image ? (
                   <Image
                     src={item.image}
@@ -348,14 +337,14 @@ export default function CustomerWishlistPage() {
                   <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">
                     {item.category}
                   </span>
-                  <span className="text-xs text-gray-500">Added {item.addedDate}</span>
+                  <span className="text-xs text-stone-500">Added {item.addedDate}</span>
                 </div>
 
                 {/* Title */}
-                <h3 className="font-bold text-gray-900 line-clamp-2">{item.name}</h3>
+                <h3 className="font-bold text-stone-900 line-clamp-2">{item.name}</h3>
 
                 {/* Description */}
-                <p className="text-sm text-gray-600 line-clamp-2">{item.description}</p>
+                <p className="text-sm text-stone-600 line-clamp-2">{item.description}</p>
 
                 {/* Rating */}
                 <div className="flex items-center gap-2">
@@ -363,29 +352,29 @@ export default function CustomerWishlistPage() {
                     {[...Array(5)].map((_, i) => (
                       <Star
                         key={i}
-                        className={`w-4 h-4 ${i < Math.floor(item.rating) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'
+                        className={`w-4 h-4 ${i < Math.floor(item.rating) ? 'fill-yellow-400 text-yellow-400' : 'text-stone-300'
                           }`}
                       />
                     ))}
                   </div>
-                  <span className="text-sm text-gray-600">
+                  <span className="text-sm text-stone-600">
                     {item.rating} ({item.reviews} reviews)
                   </span>
                 </div>
 
                 {/* Price */}
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-gray-900">{item.price}</span>
-                  <span className="text-lg text-gray-400 line-through">{item.originalPrice}</span>
+                  <span className="text-2xl font-bold text-stone-900">{item.price}</span>
+                  <span className="text-lg text-stone-400 line-through">{item.originalPrice}</span>
                 </div>
 
                 {/* Actions */}
-                <div className="flex gap-3 pt-4 border-t border-gray-200">
+                <div className="flex gap-3 pt-4 border-t border-stone-200">
                   <button
                     disabled={!item.inStock}
                     className={`flex-1 py-2.5 rounded-lg font-medium transition-all duration-300 flex items-center justify-center gap-2 ${item.inStock
                       ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                      : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                      : 'bg-stone-100 text-stone-400 cursor-not-allowed'
                       }`}
                   >
                     <ShoppingCart className="w-4 h-4" />
@@ -394,7 +383,7 @@ export default function CustomerWishlistPage() {
                   <button
                     onClick={() => handleRemoveFromWishlist(item.id)}
                     disabled={deleting === item.id}
-                    className="px-4 py-2.5 rounded-lg border border-gray-300 text-gray-600 hover:bg-red-50 hover:border-red-300 hover:text-red-600 transition-all duration-300 disabled:opacity-50"
+                    className="px-4 py-2.5 rounded-lg border border-stone-300 text-stone-600 hover:bg-red-50 hover:border-red-300 hover:text-red-600 transition-all duration-300 disabled:opacity-50"
                   >
                     {deleting === item.id ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -408,12 +397,12 @@ export default function CustomerWishlistPage() {
           ))}
         </div>
       ) : (
-        <div className="text-center py-16 bg-white rounded-2xl border border-slate-200/60">
-          <Heart className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-600 font-medium text-lg">
+        <div className="text-center py-16 bg-white rounded-2xl border border-stone-200/60">
+          <Heart className="w-16 h-16 text-stone-300 mx-auto mb-4" />
+          <p className="text-stone-600 font-medium text-lg">
             {wishlistItems.length === 0 ? 'No items in your wishlist' : 'No items match your search'}
           </p>
-          <p className="text-gray-500 mt-2">
+          <p className="text-stone-500 mt-2">
             {wishlistItems.length === 0
               ? 'Start adding items to save them for later'
               : 'Try adjusting your search or filter'}

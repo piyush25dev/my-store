@@ -52,7 +52,7 @@ const STATUS_CONFIG = {
     icon: XCircle, label: "Rejected",
   },
   draft: {
-    bg: "bg-slate-50", border: "border-slate-200", text: "text-slate-600",
+    bg: "bg-stone-50", border: "border-stone-200", text: "text-stone-600",
     icon: Eye, label: "Draft",
   },
 };
@@ -97,7 +97,7 @@ function TablePagination({ currentPage, totalPages, onPageChange }) {
   const items = buildPageItems(currentPage, totalPages);
 
   return (
-    <div className="border-t border-slate-100 px-5 py-3 bg-white">
+    <div className="border-t border-stone-100 px-5 py-3 bg-white">
       <Pagination>
         <PaginationContent>
           <PaginationItem>
@@ -261,22 +261,22 @@ export default function ModerationPage() {
   // Loading screen
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-8 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-stone-50 to-stone-100 p-8 flex items-center justify-center">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin text-amber-500 mx-auto mb-3" />
-          <p className="text-slate-600">Loading moderation queue...</p>
+          <p className="text-stone-600">Loading moderation queue...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6 md:p-8 space-y-8">
+    <div className="min-h-screen bg-gradient-to-br from-stone-50 to-stone-100 p-6 md:p-8 space-y-8">
 
       {/* ── Header ── */}
       <div>
-        <h1 className="text-3xl font-bold text-slate-900 mb-1">Product Moderation</h1>
-        <p className="text-slate-500 text-sm">Review and approve products before they go live</p>
+        <h1 className="text-3xl font-bold text-stone-900 mb-1">Product Moderation</h1>
+        <p className="text-stone-500 text-sm">Review and approve products before they go live</p>
       </div>
 
       {/* ── Error ── */}
@@ -314,7 +314,7 @@ export default function ModerationPage() {
               <span className="flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">
                 {pendingProducts.length}
               </span>
-              <h2 className="text-base font-semibold text-slate-900">Pending Review</h2>
+              <h2 className="text-base font-semibold text-stone-900">Pending Review</h2>
             </div>
             <span className="text-xs text-amber-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full font-medium">
               Requires action
@@ -355,7 +355,7 @@ export default function ModerationPage() {
 
           {/* Page info */}
           {pendingTotalPages > 1 && (
-            <p className="text-xs text-slate-400 mt-2 text-right">
+            <p className="text-xs text-stone-400 mt-2 text-right">
               Showing {(pendingPage - 1) * PENDING_PAGE_SIZE + 1}–
               {Math.min(pendingPage * PENDING_PAGE_SIZE, pendingProducts.length)} of{" "}
               {pendingProducts.length} pending
@@ -380,31 +380,31 @@ export default function ModerationPage() {
 
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-base font-semibold text-slate-900">All Products</h2>
-          <p className="text-xs text-slate-500">
+          <h2 className="text-base font-semibold text-stone-900">All Products</h2>
+          <p className="text-xs text-stone-500">
             {filteredProducts.length} of {products.length} shown
           </p>
         </div>
 
         {/* Search + filter */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 mb-4 shadow-sm">
+        <div className="bg-white rounded-xl border border-stone-200 p-4 mb-4 shadow-sm">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
               <input
                 type="text"
                 placeholder="Search products..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+                className="w-full pl-9 pr-4 py-2 border border-stone-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-stone-400"
               />
             </div>
             <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4 text-slate-400 shrink-0" />
+              <Filter className="w-4 h-4 text-stone-400 shrink-0" />
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 bg-white"
+                className="px-3 py-2 border border-stone-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-stone-400 bg-white"
               >
                 <option value="all">All Status</option>
                 <option value="pending">Pending Review</option>
@@ -416,22 +416,22 @@ export default function ModerationPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
           {/* Table header */}
-          <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 border-b border-slate-100 bg-slate-50/50">
+          <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 px-5 py-3 border-b border-stone-100 bg-stone-50/50">
             {["Product", "Creator", "Price", "Submitted", "Status"].map((h) => (
-              <p key={h} className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">{h}</p>
+              <p key={h} className="text-[10px] font-semibold text-stone-400 uppercase tracking-wider">{h}</p>
             ))}
           </div>
 
           {filteredProducts.length === 0 ? (
             <div className="p-12 text-center">
-              <AlertCircle className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-600 text-sm">No products match your filters</p>
+              <AlertCircle className="w-10 h-10 text-stone-300 mx-auto mb-3" />
+              <p className="text-stone-600 text-sm">No products match your filters</p>
             </div>
           ) : (
             <>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-stone-100">
                 {allSlice.map((product) => (
                   <AllProductsRow
                     key={product.id}
@@ -459,7 +459,7 @@ export default function ModerationPage() {
 
         {/* Page info */}
         {allTotalPages > 1 && filteredProducts.length > 0 && (
-          <p className="text-xs text-slate-400 mt-2 text-right">
+          <p className="text-xs text-stone-400 mt-2 text-right">
             Showing {(allPage - 1) * ALL_PRODUCTS_PAGE_SIZE + 1}–
             {Math.min(allPage * ALL_PRODUCTS_PAGE_SIZE, filteredProducts.length)} of{" "}
             {filteredProducts.length} products
@@ -531,13 +531,13 @@ function PendingRow({ product, isExpanded, onToggle, onApprove, onReject, isLoad
                 : <Package className="w-full h-full p-2 text-amber-400" />}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-slate-900 text-sm truncate">{product.name}</p>
-              <p className="text-[11px] text-slate-500">
+              <p className="font-semibold text-stone-900 text-sm truncate">{product.name}</p>
+              <p className="text-[11px] text-stone-500">
                 {product.profiles?.display_name || "Unknown"} · {formatDate(product.created_at)}
               </p>
             </div>
             <button onClick={onToggle}
-              className="p-1.5 rounded-lg hover:bg-amber-50 text-slate-400 transition-colors">
+              className="p-1.5 rounded-lg hover:bg-amber-50 text-stone-400 transition-colors">
               <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
             </button>
           </div>
@@ -563,27 +563,27 @@ function PendingRow({ product, isExpanded, onToggle, onApprove, onReject, isLoad
                 : <Package className="w-full h-full p-2 text-amber-400" />}
             </div>
             <div className="min-w-0">
-              <p className="font-semibold text-slate-900 text-sm truncate">{product.name}</p>
-              <p className="text-[10px] text-slate-400">{product.type}</p>
+              <p className="font-semibold text-stone-900 text-sm truncate">{product.name}</p>
+              <p className="text-[10px] text-stone-400">{product.type}</p>
             </div>
-            <ChevronDown className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+            <ChevronDown className={`w-3.5 h-3.5 text-stone-400 shrink-0 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
           </button>
 
           {/* Creator */}
           <div className="flex items-center gap-1.5 min-w-0">
-            <div className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center shrink-0">
-              <User className="w-3 h-3 text-slate-500" />
+            <div className="w-5 h-5 rounded-full bg-stone-100 flex items-center justify-center shrink-0">
+              <User className="w-3 h-3 text-stone-500" />
             </div>
-            <p className="text-sm text-slate-600 truncate">
+            <p className="text-sm text-stone-600 truncate">
               {product.profiles?.display_name || "Unknown"}
             </p>
           </div>
 
           {/* Price */}
-          <p className="text-sm font-semibold text-slate-900">{formatPrice(product.price)}</p>
+          <p className="text-sm font-semibold text-stone-900">{formatPrice(product.price)}</p>
 
           {/* Date */}
-          <p className="text-sm text-slate-500">{formatDate(product.created_at)}</p>
+          <p className="text-sm text-stone-500">{formatDate(product.created_at)}</p>
 
           {/* Actions */}
           <div className="flex items-center gap-2">
@@ -610,12 +610,12 @@ function PendingRow({ product, isExpanded, onToggle, onApprove, onReject, isLoad
             {/* Images */}
             {product.product_images?.length > 0 && (
               <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">
                   Images ({product.product_images.length})
                 </p>
                 <div className="grid grid-cols-4 gap-2">
                   {product.product_images.slice(0, 4).map((img, idx) => (
-                    <div key={idx} className="aspect-square rounded-lg bg-slate-200 overflow-hidden">
+                    <div key={idx} className="aspect-square rounded-lg bg-stone-200 overflow-hidden">
                       <Image src={img.image_url} alt={img.alt_text || `Image ${idx + 1}`}
                         width={100} height={100} className="w-full h-full object-cover" />
                     </div>
@@ -642,10 +642,10 @@ function PendingRow({ product, isExpanded, onToggle, onApprove, onReject, isLoad
           {/* Description */}
           {product.description && (
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+              <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-1.5">
                 Description
               </p>
-              <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
+              <p className="text-sm text-stone-700 leading-relaxed whitespace-pre-wrap">
                 {product.description}
               </p>
             </div>
@@ -668,16 +668,16 @@ function AllProductsRow({ product, isExpanded, onToggle, onApprove, onReject, is
   return (
     <>
       {/* Mobile */}
-      <div className="md:hidden p-4 space-y-2 hover:bg-slate-50/60 transition-colors">
+      <div className="md:hidden p-4 space-y-2 hover:bg-stone-50/60 transition-colors">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+          <div className="w-9 h-9 rounded-lg overflow-hidden bg-stone-100 border border-stone-200 shrink-0">
             {thumb
               ? <Image src={thumb} alt={product.name} width={36} height={36} className="w-full h-full object-cover" />
-              : <Package className="w-full h-full p-2 text-slate-400" />}
+              : <Package className="w-full h-full p-2 text-stone-400" />}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-slate-900 text-sm truncate">{product.name}</p>
-            <p className="text-[11px] text-slate-400">
+            <p className="font-semibold text-stone-900 text-sm truncate">{product.name}</p>
+            <p className="text-[11px] text-stone-400">
               {product.profiles?.display_name || "Unknown"}
             </p>
           </div>
@@ -686,44 +686,44 @@ function AllProductsRow({ product, isExpanded, onToggle, onApprove, onReject, is
             <StatusIcon className="w-3 h-3" />
             {statusCfg.label}
           </div>
-          <button onClick={onToggle} className="p-1 text-slate-400">
+          <button onClick={onToggle} className="p-1 text-stone-400">
             <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
           </button>
         </div>
       </div>
 
       {/* Desktop */}
-      <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 items-center px-5 py-3.5 hover:bg-slate-50/60 transition-colors cursor-pointer"
+      <div className="hidden md:grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-4 items-center px-5 py-3.5 hover:bg-stone-50/60 transition-colors cursor-pointer"
         onClick={onToggle}>
         {/* Product */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+          <div className="w-9 h-9 rounded-lg overflow-hidden bg-stone-100 border border-stone-200 shrink-0">
             {thumb
               ? <Image src={thumb} alt={product.name} width={36} height={36} className="w-full h-full object-cover" />
-              : <Package className="w-full h-full p-2 text-slate-400" />}
+              : <Package className="w-full h-full p-2 text-stone-400" />}
           </div>
           <div className="min-w-0">
-            <p className="font-semibold text-slate-900 text-sm truncate">{product.name}</p>
-            <p className="text-[10px] text-slate-400">
+            <p className="font-semibold text-stone-900 text-sm truncate">{product.name}</p>
+            <p className="text-[10px] text-stone-400">
               {product.type} · {formatDate(product.created_at)}
             </p>
           </div>
-          <ChevronDown className={`w-3.5 h-3.5 text-slate-400 shrink-0 ml-1 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+          <ChevronDown className={`w-3.5 h-3.5 text-stone-400 shrink-0 ml-1 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
         </div>
 
         {/* Creator */}
         <div className="flex items-center gap-1.5 min-w-0">
-          <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-          <p className="text-sm text-slate-600 truncate">
+          <User className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+          <p className="text-sm text-stone-600 truncate">
             {product.profiles?.display_name || "Unknown"}
           </p>
         </div>
 
         {/* Price */}
-        <p className="text-sm font-semibold text-slate-900">{formatPrice(product.price)}</p>
+        <p className="text-sm font-semibold text-stone-900">{formatPrice(product.price)}</p>
 
         {/* Date */}
-        <p className="text-sm text-slate-500">{formatDate(product.created_at)}</p>
+        <p className="text-sm text-stone-500">{formatDate(product.created_at)}</p>
 
         {/* Status badge */}
         <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium whitespace-nowrap
@@ -735,16 +735,16 @@ function AllProductsRow({ product, isExpanded, onToggle, onApprove, onReject, is
 
       {/* Expanded */}
       {isExpanded && (
-        <div className="border-t border-slate-100 bg-slate-50/40 px-5 py-4 space-y-4 animate-in slide-in-from-top-1">
+        <div className="border-t border-stone-100 bg-stone-50/40 px-5 py-4 space-y-4 animate-in slide-in-from-top-1">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {product.product_images?.length > 0 && (
               <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">
                   Images ({product.product_images.length})
                 </p>
                 <div className="grid grid-cols-4 gap-2">
                   {product.product_images.slice(0, 4).map((img, idx) => (
-                    <div key={idx} className="aspect-square rounded-lg overflow-hidden bg-slate-200">
+                    <div key={idx} className="aspect-square rounded-lg overflow-hidden bg-stone-200">
                       <Image src={img.image_url} alt={img.alt_text || `Image ${idx + 1}`}
                         width={100} height={100} className="w-full h-full object-cover" />
                     </div>
@@ -768,14 +768,14 @@ function AllProductsRow({ product, isExpanded, onToggle, onApprove, onReject, is
 
           {product.description && (
             <div>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Description</p>
-              <p className="text-sm text-slate-700 leading-relaxed">{product.description}</p>
+              <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-1.5">Description</p>
+              <p className="text-sm text-stone-700 leading-relaxed">{product.description}</p>
             </div>
           )}
 
           {/* Allow approve/reject from all-products table too if still pending */}
           {product.status === "pending" && (
-            <div className="flex gap-2 pt-2 border-t border-slate-100">
+            <div className="flex gap-2 pt-2 border-t border-stone-100">
               <Button onClick={onApprove} disabled={isLoading} size="sm"
                 className="bg-green-600 hover:bg-green-700 text-white h-7 px-3 text-xs">
                 {isLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <><Check className="w-3 h-3 mr-1" /> Approve</>}
@@ -798,7 +798,7 @@ function AllProductsRow({ product, isExpanded, onToggle, onApprove, onReject, is
             </p>
           )}
           {product.status === "draft" && (
-            <p className="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+            <p className="text-xs font-medium text-stone-600 bg-stone-50 border border-stone-200 rounded-lg px-3 py-2">
               ℹ Draft — creator hasn&apos;t submitted for review yet
             </p>
           )}
@@ -817,7 +817,7 @@ function StatCard({ icon, label, value, color }) {
     amber: "bg-amber-50 border-amber-200 text-amber-600",
     green: "bg-green-50 border-green-200 text-green-600",
     red:   "bg-red-50 border-red-200 text-red-600",
-    slate: "bg-slate-50 border-slate-200 text-slate-600",
+    slate: "bg-stone-50 border-stone-200 text-stone-600",
   };
   return (
     <div className={`p-4 rounded-xl border ${cls[color] ?? cls.slate}`}>
@@ -835,8 +835,8 @@ function StatCard({ icon, label, value, color }) {
 function DetailItem({ label, value }) {
   return (
     <div>
-      <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">{label}</p>
-      <p className="text-sm text-slate-800 font-medium mt-0.5">{value}</p>
+      <p className="text-[10px] font-semibold text-stone-400 uppercase tracking-wider">{label}</p>
+      <p className="text-sm text-stone-800 font-medium mt-0.5">{value}</p>
     </div>
   );
 }

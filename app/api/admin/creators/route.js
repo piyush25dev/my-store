@@ -219,7 +219,6 @@ export async function PATCH(request) {
       throw updateError;
     }
 
-    console.log(`[admin/creators] Status updated → ${status} for creator ${id}`);
     return Response.json({ success: true, status, profile: updated });
 
   } catch (error) {
@@ -257,13 +256,11 @@ export async function DELETE(request) {
     // Comment this out if you want to preserve login access / keep order history linked.
     try {
       await adminClient.auth.admin.deleteUser(id);
-      console.log(`[admin/creators] Auth user deleted: ${id}`);
     } catch (authDeleteErr) {
       // Non-fatal — profile is already deleted
       console.warn(`[admin/creators] Could not delete auth user ${id}:`, authDeleteErr.message);
     }
 
-    console.log(`[admin/creators] Creator deleted: ${id}`);
     return Response.json({ success: true, deleted: id });
 
   } catch (error) {

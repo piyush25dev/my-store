@@ -1,98 +1,51 @@
-//app/api/products/[slug]/route.js
-import { supabase } from "@/lib/supabase";
+// app/api/products/[slug]/route.js
+import { createStatelessClient } from "@/lib/server/auth";
 import { NextResponse } from "next/server";
 
 /**
  * GET /api/products/[slug]
- * Fetch detailed product information by slug
+ * Public product detail (published products only).
  */
 export async function GET(request, { params }) {
   try {
-    // Wait for params to be available (important in Next.js 13+)
-    const { slug } = await Promise.resolve(params);
-
-    console.log("=== PRODUCT DETAIL API ===");
-    console.log("Raw params:", params);
-    console.log("Slug value:", slug);
-    console.log("Slug type:", typeof slug);
-
+    const { slug } = await params;
     if (!slug) {
-      console.error("ERROR: Slug is missing or empty");
-      return NextResponse.json(
-        { error: "Slug parameter is required", params: JSON.stringify(params) },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Slug parameter is required" }, { status: 400 });
     }
 
-    console.log("Fetching product with slug:", slug);
+    const supabase = createStatelessClient();
 
-    // 👇 MODIFY: Fetch product with creator profile information
+    // NOTE: creator email is intentionally NOT selected – this endpoint is public.
     const { data: product, error: productError } = await supabase
       .from("products")
-      .select(`
+      .select(
+        `
         *,
-        creator:profiles!creator_id(id, business_name, display_name, avatar_url, email)
-      `)
+        creator:profiles!creator_id(id, business_name, display_name, avatar_url)
+      `,
+      )
       .eq("slug", slug)
       .eq("status", "published")
-      .single();
+      .maybeSingle();
 
-    if (productError) {
-      console.error("Supabase product error:", productError.message);
-      return NextResponse.json(
-        { error: "Product not found", details: productError.message },
-        { status: 404 },
-      );
-    }
-
+    if (productError) throw productError;
     if (!product) {
-      console.error("No product found for slug:", slug);
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
-    console.log("✓ Product found:", product.id, product.name);
-
-    // Fetch all related data in parallel
-    console.log("Fetching related data...");
-
-    const [
-      { data: variants, error: variantError },
-      { data: images, error: imageError },
-      { data: faqs, error: faqError },
-      { data: highlights, error: highlightError },
-      { data: details, error: detailError },
-      { data: reviews, error: reviewError },
-    ] = await Promise.all([
+    const byOrder = (table) =>
       supabase
-        .from("product_variants")
+        .from(table)
         .select("*")
         .eq("product_id", product.id)
-        .order("display_order", { ascending: true }),
+        .order("display_order", { ascending: true });
 
-      supabase
-        .from("product_images")
-        .select("*")
-        .eq("product_id", product.id)
-        .order("display_order", { ascending: true }),
-
-      supabase
-        .from("product_faqs")
-        .select("*")
-        .eq("product_id", product.id)
-        .order("display_order", { ascending: true }),
-
-      supabase
-        .from("product_highlights")
-        .select("*")
-        .eq("product_id", product.id)
-        .order("display_order", { ascending: true }),
-
-      supabase
-        .from("product_details")
-        .select("*")
-        .eq("product_id", product.id)
-        .order("display_order", { ascending: true }),
-
+    const [variants, images, faqs, highlights, details, reviews] = await Promise.all([
+      byOrder("product_variants"),
+      byOrder("product_images"),
+      byOrder("product_faqs"),
+      byOrder("product_highlights"),
+      byOrder("product_details"),
       supabase
         .from("product_reviews")
         .select("*")
@@ -100,72 +53,35 @@ export async function GET(request, { params }) {
         .eq("review_status", "approved"),
     ]);
 
-    // Log any errors from related data
-    if (variantError) console.warn("Variants error:", variantError.message);
-    if (imageError) console.warn("Images error:", imageError.message);
-    if (faqError) console.warn("FAQs error:", faqError.message);
-    if (highlightError)
-      console.warn("Highlights error:", highlightError.message);
-    if (detailError) console.warn("Details error:", detailError.message);
-    if (reviewError) console.warn("Reviews error:", reviewError.message);
+    for (const [name, res] of Object.entries({ variants, images, faqs, highlights, details, reviews })) {
+      if (res.error) console.warn(`[products/${slug}] ${name}:`, res.error.message);
+    }
 
-    // Log counts
-    console.log("Data counts:", {
-      variants: variants?.length || 0,
-      images: images?.length || 0,
-      faqs: faqs?.length || 0,
-      highlights: highlights?.length || 0,
-      details: details?.length || 0,
-      reviews: reviews?.length || 0,
-    });
+    const approved = reviews.data || [];
+    const avgRating = approved.length
+      ? approved.reduce((sum, r) => sum + r.rating, 0) / approved.length
+      : 0;
 
-    // Calculate review stats
-    const avgRating =
-      reviews && reviews.length > 0
-        ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
-        : 0;
-
-    // 👇 MODIFY: Construct response with business_name
-    const fullProduct = {
-      ...product,
-      // Flatten creator info for easier access
-      business_name: product.creator?.business_name || null,
-      creator: product.creator, // Keep full creator object if needed
-      
-      price: product.price ? product.price : null, 
-      original_price: product.original_price
-        ? product.original_price 
-        : null, 
-      
-      product_variants: variants?.map((v) => ({
-        ...v,
-        price_modifier: v.price_modifier ? v.price_modifier : 0,
-      })) || [],
-      product_images: images || [],
-      product_faqs: faqs || [],
-      product_highlights: highlights || [],
-      product_details: details || [],
-      product_reviews: reviews || [],
-      average_rating: parseFloat(avgRating.toFixed(1)),
-    };
-
-    console.log("✓ Returning full product with", images?.length || 0, "images");
-    console.log("=== END PRODUCT DETAIL API ===");
-
-    return NextResponse.json({ product: fullProduct });
-  } catch (error) {
-    console.error("=== API ERROR ===");
-    console.error("Error message:", error.message);
-    console.error("Error stack:", error.stack);
-
-    return NextResponse.json(
-      {
-        error: "Failed to fetch product",
-        message: error.message,
-        details:
-          process.env.NODE_ENV === "development" ? error.stack : undefined,
+    return NextResponse.json({
+      product: {
+        ...product,
+        business_name: product.creator?.business_name || null,
+        price: product.price ?? null,
+        original_price: product.original_price ?? null,
+        product_variants: (variants.data || []).map((v) => ({
+          ...v,
+          price_modifier: v.price_modifier || 0,
+        })),
+        product_images: images.data || [],
+        product_faqs: faqs.data || [],
+        product_highlights: highlights.data || [],
+        product_details: details.data || [],
+        product_reviews: approved,
+        average_rating: parseFloat(avgRating.toFixed(1)),
       },
-      { status: 500 },
-    );
+    });
+  } catch (error) {
+    console.error("GET /api/products/[slug] error:", error);
+    return NextResponse.json({ error: "Failed to fetch product" }, { status: 500 });
   }
 }

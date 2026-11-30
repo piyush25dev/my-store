@@ -22,29 +22,29 @@ export default function CustomerOverviewPage() {
       label: "Total Orders",
       value: "0",
       icon: ShoppingCart,
-      color: "from-blue-500 to-blue-600",
-      bgColor: "bg-blue-50",
+      color: "text-rose-600",
+      bgColor: "bg-rose-50",
     },
     {
       label: "Wishlisted Items",
       value: "0",
       icon: Heart,
-      color: "from-red-500 to-red-600",
-      bgColor: "bg-red-50",
+      color: "text-pink-600",
+      bgColor: "bg-pink-50",
     },
     {
       label: "Total Spent",
       value: "₹0",
       icon: TrendingUp,
-      color: "from-green-500 to-green-600",
-      bgColor: "bg-green-50",
+      color: "text-emerald-600",
+      bgColor: "bg-emerald-50",
     },
     {
       label: "Active Orders",
       value: "0",
       icon: Package,
-      color: "from-purple-500 to-purple-600",
-      bgColor: "bg-purple-50",
+      color: "text-amber-600",
+      bgColor: "bg-amber-50",
     },
   ]);
 
@@ -60,7 +60,6 @@ export default function CustomerOverviewPage() {
       // Try localStorage first
       let token = localStorage.getItem("access_token");
       if (token) {
-        console.log("[Overview] Token from localStorage");
         return token;
       }
 
@@ -71,7 +70,6 @@ export default function CustomerOverviewPage() {
       token = session?.access_token;
 
       if (token) {
-        console.log("[Overview] Token from Supabase session");
         // Save for next time
         localStorage.setItem("access_token", token);
         return token;
@@ -118,12 +116,10 @@ export default function CustomerOverviewPage() {
     try {
       setLoading(true);
       setError(null);
-      console.log("[Overview] Fetching dashboard data...");
 
       // Fetch user orders
       const ordersData = await fetchWithAuth("/api/orders");
       const orders = ordersData.orders || [];
-      console.log("[Overview] Orders fetched:", orders.length);
 
       // Fetch user wishlist
       let wishlistItems = [];
@@ -131,7 +127,6 @@ export default function CustomerOverviewPage() {
       
       try {
         const wishlistData = await fetchWithAuth("/api/wishlist");
-        console.log("[Overview] Wishlist API response:", wishlistData);
         
         // Handle the actual response structure { success: true, wishlist: [...] }
         if (wishlistData.success && wishlistData.wishlist && Array.isArray(wishlistData.wishlist)) {
@@ -155,7 +150,6 @@ export default function CustomerOverviewPage() {
           wishlistCountValue = wishlistData.count;
         }
         
-        console.log("[Overview] Wishlist fetched:", wishlistCountValue, "items");
       } catch (err) {
         console.warn(
           "[Overview] Wishlist fetch failed (endpoint may not exist):",
@@ -169,7 +163,6 @@ export default function CustomerOverviewPage() {
       try {
         const productsData = await fetchWithAuth("/api/products");
         products = productsData.products || [];
-        console.log("[Overview] Products fetched:", products.length);
       } catch (err) {
         console.warn(
           "[Overview] Products fetch failed (endpoint may not exist):",
@@ -258,9 +251,9 @@ export default function CustomerOverviewPage() {
           rating: "4.5",
           image: `bg-gradient-to-br ${
             [
-              "from-blue-400 to-blue-600",
+              "from-rose-400 to-rose-600",
               "from-green-400 to-green-600",
-              "from-purple-400 to-purple-600",
+              "from-pink-400 to-pink-600",
             ][index % 3]
           }`,
         }));
@@ -274,9 +267,9 @@ export default function CustomerOverviewPage() {
           rating: (product.rating || 4.5).toFixed(1),
           image: `bg-gradient-to-br ${
             [
-              "from-blue-400 to-blue-600",
+              "from-rose-400 to-rose-600",
               "from-green-400 to-green-600",
-              "from-purple-400 to-purple-600",
+              "from-pink-400 to-pink-600",
             ][index % 3]
           }`,
         }));
@@ -319,7 +312,7 @@ export default function CustomerOverviewPage() {
       case "pending":
         return "bg-yellow-100 text-yellow-800";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "bg-stone-100 text-stone-800";
     }
   };
 
@@ -328,7 +321,7 @@ export default function CustomerOverviewPage() {
       <div className="flex items-center justify-center min-h-[600px]">
         <div className="text-center">
           <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
-          <p className="text-gray-600">Loading your dashboard...</p>
+          <p className="text-stone-600">Loading your dashboard...</p>
         </div>
       </div>
     );
@@ -338,8 +331,8 @@ export default function CustomerOverviewPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Welcome back! 👋</h1>
-        <p className="text-gray-600 mt-1">
+        <h1 className="text-3xl font-bold text-stone-900">Welcome back! 👋</h1>
+        <p className="text-stone-600 mt-1">
           Here&apos;s what&apos;s happening with your account
         </p>
       </div>
@@ -362,20 +355,20 @@ export default function CustomerOverviewPage() {
           return (
             <div
               key={index}
-              className="bg-white rounded-2xl p-6 border border-slate-200/60 shadow-sm hover:shadow-md transition-all duration-300"
+              className="bg-white rounded-2xl p-6 border border-stone-200/60 shadow-sm hover:shadow-md transition-all duration-300"
             >
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-gray-600 text-sm font-medium">
+                  <p className="text-stone-600 text-sm font-medium">
                     {stat.label}
                   </p>
-                  <p className="text-3xl font-bold text-gray-900 mt-2">
+                  <p className="text-3xl font-bold text-stone-900 mt-2">
                     {stat.value}
                   </p>
                 </div>
                 <div className={`${stat.bgColor} rounded-xl p-3`}>
                   <Icon
-                    className={`w-6 h-6 bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`}
+                    className={`w-6 h-6 ${stat.color}`}
                   />
                 </div>
               </div>
@@ -388,9 +381,9 @@ export default function CustomerOverviewPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Recent Orders */}
         <div className="lg:col-span-2">
-          <div className="bg-white rounded-2xl border border-slate-200/60 shadow-sm p-6">
+          <div className="bg-white rounded-2xl border border-stone-200/60 shadow-sm p-6">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-gray-900">Recent Orders</h2>
+              <h2 className="text-xl font-bold text-stone-900">Recent Orders</h2>
               <Link
                 href="/dashboard/customer/orders"
                 className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1"
@@ -406,25 +399,25 @@ export default function CustomerOverviewPage() {
                     {recentOrders.map((order, index) => (
                       <div
                         key={index}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-all duration-300"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-stone-50 rounded-xl hover:bg-stone-100 transition-all duration-300"
                       >
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-gray-900 truncate">
+                          <p className="font-medium text-stone-900 truncate">
                             {order.product}
                           </p>
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1">
-                            <span className="text-sm text-gray-600 flex items-center gap-1 whitespace-nowrap">
+                            <span className="text-sm text-stone-600 flex items-center gap-1 whitespace-nowrap">
                               <Calendar className="w-4 h-4 flex-shrink-0" />
                               <span className="truncate">{order.date}</span>
                             </span>
-                            <span className="text-sm text-gray-600 truncate">
+                            <span className="text-sm text-stone-600 truncate">
                               {order.id}
                             </span>
                           </div>
                         </div>
 
                         <div className="flex items-center justify-between sm:justify-end gap-4 flex-shrink-0">
-                          <span className="font-semibold text-gray-900 whitespace-nowrap">
+                          <span className="font-semibold text-stone-900 whitespace-nowrap">
                             {order.amount}
                           </span>
                           <span
@@ -440,8 +433,8 @@ export default function CustomerOverviewPage() {
               </div>
             ) : (
               <div className="text-center py-8">
-                <ShoppingCart className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                <p className="text-gray-600">No orders yet</p>
+                <ShoppingCart className="w-12 h-12 text-stone-300 mx-auto mb-3" />
+                <p className="text-stone-600">No orders yet</p>
               </div>
             )}
           </div>
@@ -450,8 +443,8 @@ export default function CustomerOverviewPage() {
         {/* Quick Stats */}
         <div className="space-y-6">
           {/* Recommended for You */}
-          <div className="bg-white rounded-2xl border border-slate-200/60 shadow-sm p-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">
+          <div className="bg-white rounded-2xl border border-stone-200/60 shadow-sm p-6">
+            <h3 className="text-lg font-bold text-stone-900 mb-4">
               Recommended
             </h3>
             {recommendations.length > 0 ? (
@@ -461,7 +454,7 @@ export default function CustomerOverviewPage() {
                     <div
                       className={`${item.image} h-24 rounded-xl mb-2 shadow-sm group-hover:shadow-md transition-all duration-300`}
                     />
-                    <p className="font-medium text-gray-900 text-sm line-clamp-2">
+                    <p className="font-medium text-stone-900 text-sm line-clamp-2">
                       {item.name}
                     </p>
                     <div className="flex items-center justify-between mt-2">
@@ -470,7 +463,7 @@ export default function CustomerOverviewPage() {
                       </span>
                       <div className="flex items-center gap-1">
                         <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                        <span className="text-xs text-gray-600">
+                        <span className="text-xs text-stone-600">
                           {item.rating}
                         </span>
                       </div>
@@ -479,7 +472,7 @@ export default function CustomerOverviewPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-gray-600 text-sm">No products available</p>
+              <p className="text-stone-600 text-sm">No products available</p>
             )}
           </div>
 

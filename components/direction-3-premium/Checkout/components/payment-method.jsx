@@ -12,12 +12,12 @@ export function PaymentMethod({
   setFormData,
 }) {
   return (
-    <Card className="border border-gray-200/50 bg-white/50 backdrop-blur-sm">
+    <Card className="rounded-3xl border-border bg-card shadow-soft">
       <CardHeader className="space-y-1 px-5 sm:px-6">
-        <h2 className="text-lg sm:text-xl font-semibold text-gray-900">
+        <h2 className="text-lg sm:text-xl font-semibold text-stone-900">
           Payment Method
         </h2>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-stone-600">
           Select your preferred payment option
         </p>
       </CardHeader>
@@ -31,18 +31,18 @@ export function PaymentMethod({
           {/* CARD */}
           <Label
             htmlFor="card"
-            className="flex items-start sm:items-center gap-3 p-4 rounded-xl border border-gray-200/50 cursor-pointer
-                       hover:border-gray-300 transition"
+            className="flex items-start sm:items-center gap-3 p-4 rounded-xl border border-stone-200/50 cursor-pointer
+                       hover:border-stone-300 transition"
           >
             <RadioGroupItem value="card" id="card" className="mt-1 sm:mt-0" />
             <div className="flex-1 space-y-2">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <CreditCard className="h-5 w-5 text-gray-500" />
+                  <CreditCard className="h-5 w-5 text-stone-500" />
                   <span className="font-medium">Credit / Debit Card</span>
                 </div>
                 <div className="flex gap-2">
-                  <div className="h-7 w-11 rounded bg-gradient-to-r from-blue-500 to-blue-600" />
+                  <div className="h-7 w-11 rounded bg-gradient-to-r from-rose-500 to-rose-600" />
                   <div className="h-7 w-11 rounded bg-gradient-to-r from-red-500 to-orange-500" />
                 </div>
               </div>
@@ -52,13 +52,13 @@ export function PaymentMethod({
           {/* UPI */}
           <Label
             htmlFor="upi"
-            className="flex items-start sm:items-center gap-3 p-4 rounded-xl border border-gray-200/50 cursor-pointer
-                       hover:border-gray-300 transition"
+            className="flex items-start sm:items-center gap-3 p-4 rounded-xl border border-stone-200/50 cursor-pointer
+                       hover:border-stone-300 transition"
           >
             <RadioGroupItem value="upi" id="upi" className="mt-1 sm:mt-0" />
             <div className="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div className="flex items-center gap-3">
-                <div className="h-5 w-5 rounded bg-gradient-to-r from-purple-500 to-blue-500" />
+                <div className="h-5 w-5 rounded bg-gradient-to-r from-pink-500 to-blue-500" />
                 <span className="font-medium">UPI</span>
               </div>
               <Badge variant="outline" className="w-fit text-xs">
@@ -70,8 +70,8 @@ export function PaymentMethod({
           {/* NET BANKING */}
           <Label
             htmlFor="netbanking"
-            className="flex items-start sm:items-center gap-3 p-4 rounded-xl border border-gray-200/50 cursor-pointer
-                       hover:border-gray-300 transition"
+            className="flex items-start sm:items-center gap-3 p-4 rounded-xl border border-stone-200/50 cursor-pointer
+                       hover:border-stone-300 transition"
           >
             <RadioGroupItem
               value="netbanking"
@@ -87,10 +87,10 @@ export function PaymentMethod({
 
         {/* CARD DETAILS */}
         {paymentMethod === "card" && (
-          <div className="space-y-4 p-4 rounded-xl border border-gray-200/50 bg-white/40">
+          <div className="space-y-4 p-4 rounded-xl border border-stone-200/50 bg-white/40">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label className="text-gray-700">Card Number</Label>
+                <Label className="text-stone-700">Card Number</Label>
                 <Input
                   value={formData.cardNumber}
                   onChange={(e) =>
@@ -105,7 +105,7 @@ export function PaymentMethod({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-gray-700">Cardholder Name</Label>
+                <Label className="text-stone-700">Cardholder Name</Label>
                 <Input
                   value={formData.cardName}
                   onChange={(e) =>
@@ -122,7 +122,7 @@ export function PaymentMethod({
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-2">
-                <Label className="text-gray-700">Expiry</Label>
+                <Label className="text-stone-700">Expiry</Label>
                 <Input
                   value={formData.cardExpiry}
                   onChange={(e) =>
@@ -137,7 +137,7 @@ export function PaymentMethod({
               </div>
 
               <div className="space-y-2 sm:col-span-1">
-                <Label className="text-gray-700">CVC</Label>
+                <Label className="text-stone-700">CVC</Label>
                 <Input
                   value={formData.cardCvc}
                   onChange={(e) =>

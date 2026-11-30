@@ -105,7 +105,6 @@ export async function GET(request) {
       (a, b) => new Date(b.created_at) - new Date(a.created_at)
     );
 
-    console.log(`[creator-orders] ${orders.length} orders for creator ${user.id}`);
     return Response.json({ success: true, orders });
 
   } catch (error) {

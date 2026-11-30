@@ -120,7 +120,6 @@ export async function PATCH(request) {
 
     if (error) throw error;
 
-    console.log(`✅ Admin set product ${id} → ${status}`);
     return NextResponse.json({ success: true, product });
   } catch (error) {
     console.error('PATCH /api/admin/moderation error:', error);

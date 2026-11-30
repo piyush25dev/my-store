@@ -90,7 +90,7 @@ export default async function DashboardTabPage({ params }) {
 
   // Validate role
   if (!VALID_ROLES.includes(role)) {
-    return notFound();
+    notFound();
   }
 
   // Get tabs for this role
@@ -98,7 +98,7 @@ export default async function DashboardTabPage({ params }) {
 
   // Validate tab exists for this role
   if (!tabsForRole[tab]) {
-    return notFound();
+    notFound();
   }
 
   // Get the component for this role + tab

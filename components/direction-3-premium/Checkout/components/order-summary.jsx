@@ -1,175 +1,59 @@
-import { Shield, Lock, CheckCircle } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardFooter,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
-import { SecurityBadge } from "./security-badge";
-import Image from "next/image";
+import { Lock, Loader2 } from "lucide-react";
+import { ProductImage } from "../../Shared/ProductImage";
+import { formatPrice } from "@/lib/pricing";
+import { sortImages } from "@/lib/product-utils";
 
-export function OrderSummary({
-  items = [],
-  subtotal = 0,
-  tax = 0,
-  shipping = 0,
-  total = 0,
-  onSubmit,
-  loading = false,
-}) {
+/** All amounts are in paise. */
+export function OrderSummary({ items = [], totals, loading = false }) {
   return (
-    <Card className="border border-gray-200/50 bg-white/50 backdrop-blur-sm sticky top-8">
-      <CardHeader className="space-y-1">
-        <h2 className="text-xl font-semibold text-gray-900">Order Summary</h2>
-        <p className="text-sm text-gray-600">Review your purchase</p>
-      </CardHeader>
+    <div className="rounded-3xl border border-border bg-card p-6 shadow-lift lg:sticky lg:top-24">
+      <h2 className="font-display text-xl font-bold">Order summary</h2>
 
-      <CardContent className="space-y-6">
-        {/* Items List */}
-        {items.length > 0 && (
-          <div className="space-y-3 max-h-64 overflow-y-auto">
-            {items.map((item) => {
-              const product = item.products;
-              const image =
-                product?.product_images?.find((img) => img.is_primary) ||
-                product?.product_images?.[0];
+      <ul className="mt-5 max-h-72 space-y-3 overflow-y-auto pr-1">
+        {items.map((item) => {
+          const image = sortImages(item.products?.product_images || [])[0];
+          return (
+            <li key={item.id} className="flex gap-3 rounded-xl bg-secondary/50 p-3">
+              <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-muted">
+                <ProductImage src={image?.image_url} alt={item.product_name} type={item.products?.type} sizes="56px" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{item.product_name}</p>
+                {item.variant_label && <p className="truncate text-xs text-muted-foreground">{item.variant_label}</p>}
+                <p className="mt-0.5 text-xs text-muted-foreground">Qty {item.quantity} · {formatPrice(item.unit_price)} each</p>
+              </div>
+              <p className="text-sm font-semibold">{formatPrice(item.unit_price * item.quantity)}</p>
+            </li>
+          );
+        })}
+      </ul>
 
-              return (
-                <div
-                  key={item.id}
-                  className="p-3 rounded-lg bg-gray-50/50 border border-gray-200/30"
-                >
-                  <div className="flex gap-3">
-                    {/* Thumbnail */}
-                    {image?.image_url && (
-                      <div className="relative h-12 w-12 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
-                        <Image
-                          src={image.image_url}
-                          alt={product?.name || "Product"}
-                          fill
-                          className="object-cover"
-                          sizes="48px"
-                        />
-                      </div>
-                    )}
-
-                    {/* Details */}
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">
-                        {product?.name || item.product_name}
-                      </p>
-                      {item.variant_label && (
-                        <p className="text-xs text-gray-500">
-                          {item.variant_label}
-                        </p>
-                      )}
-                      <p className="text-xs text-gray-500 mt-1">
-                        Qty: {item.quantity}
-                      </p>
-                    </div>
-
-                    {/* Price */}
-                    <div className="text-right flex-shrink-0">
-                      <p className="text-sm font-semibold text-gray-900">
-                        ₹{((item.unit_price / 100 || 0) * item.quantity).toLocaleString()}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        ₹{(item.unit_price / 100 || 0).toLocaleString()} ea
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+      <dl className="mt-5 space-y-2.5 border-t border-border pt-5 text-sm">
+        <div className="flex justify-between"><dt className="text-muted-foreground">Subtotal</dt><dd className="font-medium">{formatPrice(totals.subtotal)}</dd></div>
+        <div className="flex justify-between"><dt className="text-muted-foreground">GST (18%)</dt><dd className="font-medium">{formatPrice(totals.tax)}</dd></div>
+        {totals.needsShipping && (
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">Shipping</dt>
+            <dd className="font-medium">{totals.shipping === 0 ? <span className="text-emerald-600">Free</span> : formatPrice(totals.shipping)}</dd>
           </div>
         )}
-
-        <Separator className="bg-gray-200/50" />
-
-        {/* Price Breakdown */}
-        <div className="space-y-3">
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-600">Subtotal</span>
-            <span className="text-gray-900 font-medium">₹{subtotal.toLocaleString()}</span>
-          </div>
-
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-600">Shipping</span>
-            {shipping === 0 ? (
-              <span className="text-emerald-600 font-medium">Free</span>
-            ) : (
-              <span className="text-gray-900 font-medium">₹{shipping.toLocaleString()}</span>
-            )}
-          </div>
-
-          {shipping > 0 && (
-            <p className="text-xs text-gray-500 bg-blue-50/50 rounded-lg px-3 py-2">
-              Add ₹{(499 - subtotal).toLocaleString()} more for free shipping
-            </p>
-          )}
-
-          <div className="flex justify-between text-sm">
-            <span className="text-gray-600">Tax (18% GST)</span>
-            <span className="text-gray-900 font-medium">₹{tax.toLocaleString()}</span>
-          </div>
+        {totals.amountToFreeShipping > 0 && (
+          <p className="text-xs text-muted-foreground">Add {formatPrice(totals.amountToFreeShipping)} more for free shipping</p>
+        )}
+        <div className="flex items-baseline justify-between border-t border-border pt-4">
+          <dt className="font-semibold">Total</dt>
+          <dd className="font-display text-3xl font-bold">{formatPrice(totals.total)}</dd>
         </div>
+      </dl>
 
-        <Separator className="bg-gray-200/50" />
-
-        {/* Total */}
-        <div className="flex justify-between items-center">
-          <div>
-            <p className="font-semibold text-gray-900">Total Amount</p>
-            <p className="text-sm text-gray-600">Including taxes & shipping</p>
-          </div>
-          <div className="text-right">
-            <p className="text-2xl font-bold text-gray-900">₹{total.toLocaleString()}</p>
-          </div>
-        </div>
-
-        {/* Trust Badges */}
-        <div className="space-y-3 pt-4">
-          <div className="flex items-center gap-3 text-sm text-gray-600">
-            <Shield className="h-4 w-4 text-gray-400 flex-shrink-0" />
-            <span>Secure 256-bit SSL encryption</span>
-          </div>
-          <div className="flex items-center gap-3 text-sm text-gray-600">
-            <Lock className="h-4 w-4 text-gray-400 flex-shrink-0" />
-            <span>Your payment details are safe</span>
-          </div>
-          <div className="flex items-center gap-3 text-sm text-gray-600">
-            <CheckCircle className="h-4 w-4 text-gray-400 flex-shrink-0" />
-            <span>Instant access after payment</span>
-          </div>
-        </div>
-      </CardContent>
-
-      <CardFooter className="pt-6 flex flex-col gap-3">
-        <Button
-          size="lg"
-          type="submit"
-          className="w-full bg-gradient-to-r from-gray-900 to-gray-800 hover:from-gray-800 hover:to-gray-700 shadow-lg hover:shadow-xl transition-all duration-300 text-base"
-          onClick={onSubmit}
-          disabled={loading}
-        >
-          {loading ? (
-            <span className="flex items-center gap-2">
-              <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-              Processing...
-            </span>
-          ) : (
-            `Pay ₹${total.toLocaleString()}`
-          )}
-        </Button>
-        <p className="text-xs text-center text-gray-500">
-          You will not be charged until you review this order on the next page
-        </p>
-      </CardFooter>
-
-      <SecurityBadge />
-    </Card>
+      <button
+        type="submit"
+        disabled={loading}
+        className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink text-base font-semibold text-cream shadow-soft transition hover:bg-brand hover:shadow-glow disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {loading ? <><Loader2 className="size-4 animate-spin" /> Placing order…</> : <><Lock className="size-4" /> Place order · {formatPrice(totals.total)}</>}
+      </button>
+      <p className="mt-3 text-center text-xs text-muted-foreground">Prices are re-checked when your order is placed.</p>
+    </div>
   );
 }

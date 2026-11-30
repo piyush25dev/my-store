@@ -1,24 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { ProgressSteps } from "./components/progress-steps";
 import { ContactForm } from "./components/contact-form";
 import { PaymentMethod } from "./components/payment-method";
 import { OrderSummary } from "./components/order-summary";
 import { ThankYouModal } from "./components/thank-you-modal";
 import { useCart } from "@/lib/hooks/useCart";
+import { getAccessToken } from "@/lib/utils/getAccessToken";
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, total, itemCount, loading: cartLoading, order } = useCart();
+  const { cart, totals, itemCount, loading: cartLoading, order, reload } = useCart();
+  const [placedOrder, setPlacedOrder] = useState(null);
+  const placedItemCount = useRef(0);
 
   const [processing, setProcessing] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("card");
-  const [showThankYou, setShowThankYou] = useState(false);
-  const [submitError, setSubmitError] = useState(null);
+    const [submitError, setSubmitError] = useState(null);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -37,10 +38,10 @@ export default function CheckoutPage() {
 
   // Redirect if cart is empty
   useEffect(() => {
-    if (!cartLoading && cart.length === 0) {
+    if (!cartLoading && cart.length === 0 && !placedOrder) {
       router.replace("/cart");
     }
-  }, [cart, cartLoading, router]);
+  }, [cart, cartLoading, placedOrder, router]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -103,117 +104,52 @@ export default function CheckoutPage() {
         }
       }
 
-      // IMPORTANT: Make sure cart items have prices
       if (!cart || cart.length === 0) {
-        throw new Error("Cart is empty. Please add items before checkout.");
+        throw new Error("Your cart is empty.");
+      }
+      if (!order?.id) {
+        throw new Error("We couldn't find your cart. Please go back and try again.");
       }
 
-      console.log("[Checkout] Cart items:", cart);
-      console.log(
-        "[Checkout] Cart item details:",
-        cart.map((item) => ({
-          product_id: item.product_id,
-          quantity: item.quantity,
-          unit_price: item.unit_price,
-          line_total: item.line_total,
-        })),
-      );
+      // Prices are NOT sent: the server re-prices everything from the database
+      // and converts this cart into the placed order.
+      const token = await getAccessToken().catch(() => null);
+      if (!token) throw new Error("Please sign in again to place your order.");
 
-      // Prepare order data with prices from cart
-      const orderData = {
-        items: cart.map((item) => {
-          // Get the unit price - it should be in the cart item
-          const unitPrice = item.unit_price;
-
-          if (!unitPrice || unitPrice <= 0) {
-            throw new Error(
-              `Item ${item.product_name} has invalid price: ${unitPrice}`,
-            );
-          }
-
-          return {
-            product_id: item.product_id,
-            variant_id: item.variant_id || null,
-            quantity: item.quantity || 1,
-            price: unitPrice, // THIS MUST BE SET
-            product_name: item.product_name,
-            variant_label: item.variant_label,
-          };
-        }),
-        shippingAddress: {
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          address: formData.address,
-          city: formData.city,
-          state: formData.state,
-          pincode: formData.pincode,
-          country: formData.country,
-        },
-        paymentInfo: {
-          method: paymentMethod,
-        },
-      };
-
-      console.log("[Checkout] Order data being sent:", orderData);
-
-      // Get auth token
-      let token = null;
-
-      if (typeof window !== "undefined") {
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key && key.includes("auth-token")) {
-            try {
-              const value = localStorage.getItem(key);
-              const tokenData = JSON.parse(value);
-              token = tokenData.access_token || tokenData;
-              break;
-            } catch {
-              continue;
-            }
-          }
-        }
-      }
-
-      if (!token) {
-        throw new Error("Not authenticated. Please log in again.");
-      }
-
-      console.log("[Checkout] Sending request to /api/orders");
-
-      // Send order to API
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(orderData),
+        body: JSON.stringify({
+          cartOrderId: order.id,
+          shippingAddress: {
+            name: formData.name,
+            email: formData.email,
+            phone: formData.phone,
+            address: formData.address,
+            city: formData.city,
+            state: formData.state,
+            pincode: formData.pincode,
+            country: formData.country,
+          },
+          // Card details are never sent anywhere; only the chosen method is.
+          paymentInfo: { method: paymentMethod },
+        }),
       });
 
-      console.log("[Checkout] Response status:", response.status);
-
-      if (response.status === 401) {
-        throw new Error("Session expired. Please log in again.");
-      }
-
+      if (response.status === 401) throw new Error("Session expired. Please sign in again.");
+      const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const data = await response.json();
-        console.error("[Checkout] API error:", data);
-        throw new Error(
-          data.error || `Order creation failed: ${response.status}`,
-        );
+        throw new Error(result.error || `Order creation failed (${response.status})`);
       }
 
-      const result = await response.json();
-      console.log("[Checkout] Order created successfully:", result);
-
-      // Show thank you modal
-      const grandTotal = total / 100 + (total > 49900 ? 0 : 49);
-      setShowThankYou(true);
+      placedItemCount.current = itemCount;
+      setPlacedOrder(result.order);
+      await reload(); // the cart is now an order, so the cart/badge empty out
+      setProcessing(false);
     } catch (error) {
-      console.error("[Checkout] Order submission error:", error);
       setSubmitError(
         error.message || "Failed to process order. Please try again.",
       );
@@ -224,98 +160,62 @@ export default function CheckoutPage() {
   // Loading state
   if (cartLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50/30 via-white to-rose-50/20 flex items-center justify-center">
+      <div className="min-h-screen bg-transparent flex items-center justify-center">
         <div className="text-center space-y-4">
           <Loader2 className="h-8 w-8 animate-spin text-stone-900 mx-auto" />
-          <p className="text-sm text-gray-600">Loading your checkout...</p>
+          <p className="text-sm text-stone-600">Loading your checkout...</p>
         </div>
       </div>
     );
   }
 
   // Empty cart redirect handled above, but guard just in case
-  if (cart.length === 0) {
+  if (cart.length === 0 && !placedOrder) {
     return null;
   }
 
-  const subtotal = total / 100;
-  const tax = Math.round(subtotal * 0.18);
-  const shipping = total > 49900 ? 0 : 49;
-  const grandTotal = subtotal + tax + shipping;
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50/30 via-white to-rose-50/20">
-      {/* Animated background */}
-      <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 h-80 w-80 rounded-full bg-gradient-to-r from-emerald-100/20 to-teal-100/20 blur-3xl animate-pulse" />
-        <div className="absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-gradient-to-r from-blue-100/20 to-cyan-100/20 blur-3xl animate-pulse delay-1000" />
-      </div>
+    <div className="container-page py-8 sm:py-10">
+      <button
+        type="button"
+        onClick={() => router.push("/cart")}
+        className="group mb-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
+      >
+        <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-1" />
+        Back to cart
+      </button>
 
-      <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-        {/* Navigation */}
-        <div className="mb-8">
-          <Button
-            variant="ghost"
-            onClick={() => router.back()}
-            className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 transition-colors group"
-          >
-            <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
-            Back to Cart
-          </Button>
-        </div>
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="grid gap-8 lg:grid-cols-3">
+          <div className="space-y-8 lg:col-span-2">
+            <ProgressSteps currentStep={2} />
 
-        <form onSubmit={handleSubmit}>
-          <div className="grid lg:grid-cols-3 gap-8">
-            {/* Left Column - Checkout Form */}
-            <div className="lg:col-span-2 space-y-8">
-              {/* Progress Steps */}
-              <ProgressSteps currentStep={2} />
+            {submitError && (
+              <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+                {submitError}
+              </div>
+            )}
 
-              {/* Error Alert */}
-              {submitError && (
-                <div className="p-4 rounded-xl bg-red-50 border border-red-200/50">
-                  <p className="text-sm text-red-700 font-medium">
-                    {submitError}
-                  </p>
-                </div>
-              )}
-
-              {/* Contact & Shipping Form */}
-              <ContactForm formData={formData} setFormData={setFormData} />
-
-              {/* Payment Method */}
-              <PaymentMethod
-                paymentMethod={paymentMethod}
-                setPaymentMethod={setPaymentMethod}
-                formData={formData}
-                setFormData={setFormData}
-              />
-            </div>
-
-            {/* Right Column - Order Summary */}
-            <div className="space-y-8">
-              <OrderSummary
-                items={cart}
-                subtotal={subtotal}
-                tax={tax}
-                shipping={shipping}
-                total={grandTotal}
-                onSubmit={handleSubmit}
-                loading={processing}
-              />
-            </div>
+            <ContactForm formData={formData} setFormData={setFormData} />
+            <PaymentMethod
+              paymentMethod={paymentMethod}
+              setPaymentMethod={setPaymentMethod}
+              formData={formData}
+              setFormData={setFormData}
+            />
           </div>
-        </form>
-      </div>
 
-      {/* Thank You Modal */}
+          <div>
+            <OrderSummary items={cart} totals={totals} loading={processing} />
+          </div>
+        </div>
+      </form>
+
       <ThankYouModal
-        open={showThankYou}
-      onClose={() => setShowThankYou(false)}
-        orderDetails={{
-          total: grandTotal.toFixed(2),
-          itemCount,
-        }}
+        open={Boolean(placedOrder)}
+        order={placedOrder}
+        itemCount={placedItemCount.current}
+        paymentMethod={paymentMethod}
       />
     </div>
   );

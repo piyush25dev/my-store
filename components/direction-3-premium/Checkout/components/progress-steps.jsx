@@ -30,8 +30,8 @@ export function ProgressSteps({ currentStep = 2 }) {
                 className={`h-9 w-9 rounded-full flex items-center justify-center text-sm font-semibold transition-all
                   ${
                     isCompleted
-                      ? "bg-gradient-to-r from-gray-900 to-gray-800 text-white"
-                      : "bg-background border border-gray-300 text-gray-400"
+                      ? "bg-gradient-to-r from-stone-900 to-stone-800 text-white"
+                      : "bg-background border border-stone-300 text-stone-400"
                   }
                 `}
               >
@@ -41,8 +41,8 @@ export function ProgressSteps({ currentStep = 2 }) {
                 className={`text-xs transition-colors
                   ${
                     isCompleted
-                      ? "text-gray-900 font-medium"
-                      : "text-gray-400"
+                      ? "text-stone-900 font-medium"
+                      : "text-stone-400"
                   }
                 `}
               >

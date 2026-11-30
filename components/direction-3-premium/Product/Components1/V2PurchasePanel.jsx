@@ -1,351 +1,162 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
-import {
-  Shield,
-  Download,
-  RotateCcw,
-  Users,
-  Clock,
-  Zap,
-  ShoppingCart,
-  Check,
-  Loader2,
-} from "lucide-react";
+import { ShieldCheck, Zap, ShoppingBag, Check, Loader2, Minus, Plus, Clock } from "lucide-react";
 import { useCart } from "@/lib/hooks/useCart";
-import { getAccessToken } from "@/lib/utils/getAccessToken";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-
-const ADDON_OPTIONS = [
-  {
-    id: "support",
-    label: "Extended Support",
-    description: "+6 months",
-    price: 299,
-  },
-  {
-    id: "tutorials",
-    label: "Video Tutorials",
-    description: "+5 videos",
-    price: 499,
-  },
-];
-
-const TRUST_BADGES = [
-  { icon: Shield, label: "Secure Payment" },
-  { icon: Download, label: "Instant Access" },
-  { icon: RotateCcw, label: "30-Day Returns" },
-  { icon: Users, label: "24/7 Support" },
-];
+import { useSession } from "@/lib/hooks/useSession";
+import { formatPrice, isAvailable } from "@/lib/pricing";
+import { SignInDialog } from "../../Shared/SignInDialog";
+import { cn } from "@/lib/utils";
 
 export function V2PurchasePanel({ product }) {
   const router = useRouter();
+  const { user } = useSession();
   const { add } = useCart();
-  const [selectedVariant, setSelectedVariant] = useState(
-    product.product_variants?.[0]?.id ?? null,
-  );
-  const [addons, setAddons] = useState({ support: false, tutorials: false });
-  const [addingToCart, setAddingToCart] = useState(false);
-  const [addedToCart, setAddedToCart] = useState(false);
-  const [cartError, setCartError] = useState("");
-  const [showLoginDialog, setShowLoginDialog] = useState(false);
-  const [loginAction, setLoginAction] = useState(null); // 'add-to-cart' or 'buy-now'
 
-  const toggleAddon = (id) =>
-    setAddons((prev) => ({ ...prev, [id]: !prev[id] }));
-  const addonTotal = (addons.support ? 299 : 0) + (addons.tutorials ? 499 : 0);
-  const total = (product.price / 100) + addonTotal;
+  const variants = product.product_variants || [];
+  const [variantId, setVariantId] = useState(variants[0]?.id ?? null);
+  const [quantity, setQuantity] = useState(1);
+  const [busy, setBusy] = useState(null); // 'cart' | 'buy'
+  const [added, setAdded] = useState(false);
+  const [error, setError] = useState("");
+  const [askLogin, setAskLogin] = useState(null);
 
-  const handleAddToCart = async () => {
-    // Check if user is logged in
-    try {
-      await getAccessToken();
-    } catch (err) {
-      // User is not authenticated
-      setLoginAction("add-to-cart");
-      setShowLoginDialog(true);
+  const variant = variants.find((v) => v.id === variantId) || null;
+  const unitPrice = product.price + (variant?.price_modifier || 0);
+  const total = unitPrice * quantity;
+
+  const stock = useMemo(() => {
+    if (product.type !== "physical") return null;
+    const v = variant?.stock_quantity;
+    return Number.isFinite(v) && variant ? Math.min(v, product.stock_quantity) : product.stock_quantity;
+  }, [product, variant]);
+  const available = isAvailable(product) && (stock === null || stock > 0);
+  const maxQty = product.type === "physical" ? Math.min(stock || 1, 10) : product.type === "digital" ? 1 : 5;
+
+  async function addToCart(thenCheckout) {
+    if (!user) {
+      setAskLogin(thenCheckout ? "continue to checkout" : "add items to your cart");
       return;
     }
-
+    setBusy(thenCheckout ? "buy" : "cart");
+    setError("");
     try {
-      setAddingToCart(true);
-      setCartError("");
-
-      const selectedVariantObj = product.product_variants?.find(
-        (v) => v.id === selectedVariant,
-      );
-
-      await add(
-        product, // full product object
-        1, // quantity
-        selectedVariant, // variantId
-        selectedVariantObj?.label ?? null, // variantLabel
-      );
-
-      setAddedToCart(true);
-      setTimeout(() => setAddedToCart(false), 2500);
+      await add(product, quantity, variantId, variant?.label ?? null);
+      if (thenCheckout) {
+        router.push("/checkout");
+        return;
+      }
+      setAdded(true);
+      setTimeout(() => setAdded(false), 2200);
     } catch (err) {
-      setCartError(err.message || "Failed to add to cart");
+      setError(err.message || "Couldn't add to cart. Please try again.");
     } finally {
-      setAddingToCart(false);
+      setBusy(null);
     }
-  };
-
-  const handleBuyNow = async () => {
-    // Check if user is logged in
-    try {
-      await getAccessToken();
-    } catch (err) {
-      // User is not authenticated
-      setLoginAction("buy-now");
-      setShowLoginDialog(true);
-      return;
-    }
-
-    // Proceed with checkout
-    router.push(`/checkout?product=${product.id}`);
-  };
-
-  function handleLoginRedirect() {
-    router.push("/auth/login");
-    setShowLoginDialog(false);
   }
 
   return (
     <>
-      <div className="sticky top-24 bg-white rounded-2xl border border-stone-200/60 shadow-sm overflow-hidden">
-        {/* Header band */}
-        <div className="bg-gradient-to-r from-stone-900 to-stone-800 px-5 py-4">
-          <p className="font-sans text-[10px] uppercase tracking-widest text-stone-400 mb-1">
-            Purchase
-          </p>
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-3xl text-white">
-              ₹{total.toLocaleString()}
-            </span>
-            {product.original_price && (
-              <span className="font-sans text-sm text-stone-500 line-through">
-                ₹{(product.original_price / 100).toLocaleString()}
-              </span>
-            )}
-          </div>
+      <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-lift lg:sticky lg:top-24">
+        <div className="bg-ink px-6 py-5 text-cream">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cream/60">Your price</p>
+          <p className="mt-1 font-display text-4xl font-bold">{formatPrice(total)}</p>
+          {variant?.price_modifier ? (
+            <p className="mt-0.5 text-xs text-cream/60">
+              {formatPrice(product.price)} {variant.price_modifier > 0 ? "+" : "−"} {formatPrice(Math.abs(variant.price_modifier))} ({variant.label})
+            </p>
+          ) : null}
+          {quantity > 1 && <p className="mt-0.5 text-xs text-cream/60">{quantity} × {formatPrice(unitPrice)}</p>}
         </div>
 
-        <div className="p-5 space-y-5">
-          {/* Variant selector */}
-          {product.product_variants?.length > 1 && (
-            <div className="space-y-2.5">
-              <p className="font-sans text-xs font-semibold text-stone-500 uppercase tracking-widest">
-                Version
-              </p>
-              <div className="space-y-2">
-                {product.product_variants.map((v) => (
+        <div className="space-y-5 p-6">
+          {variants.length > 0 && (
+            <fieldset className="space-y-2">
+              <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Option</legend>
+              {variants.map((v) => {
+                const selected = v.id === variantId;
+                return (
                   <label
                     key={v.id}
-                    className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
-                      selectedVariant === v.id
-                        ? "border-stone-900 bg-stone-50"
-                        : "border-stone-200 hover:border-stone-300"
-                    }`}
+                    className={cn(
+                      "flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3.5 transition",
+                      selected ? "border-ink bg-secondary/60 shadow-sm" : "border-border hover:border-ink/40",
+                    )}
                   >
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="variant"
-                        checked={selectedVariant === v.id}
-                        onChange={() => setSelectedVariant(v.id)}
-                        className="accent-stone-900"
-                      />
-                      <span className="font-sans font-medium text-stone-800 text-sm">
-                        {v.label}
-                      </span>
-                    </div>
-                    <span className="font-sans text-xs text-stone-500">
-                      ₹
-                      {(product.price + (v.price_modifier || 0)).toLocaleString()}
+                    <span className="flex items-center gap-3">
+                      <input type="radio" name="variant" checked={selected} onChange={() => setVariantId(v.id)} className="accent-[hsl(var(--brand))]" />
+                      <span className="text-sm font-medium">{v.label}</span>
+                    </span>
+                    <span className="text-right text-sm">
+                      <span className="font-medium">{formatPrice(product.price + (v.price_modifier || 0))}</span>
+                      {v.price_modifier ? (
+                        <span className="block text-xs text-muted-foreground">
+                          {v.price_modifier > 0 ? "+" : "−"}{formatPrice(Math.abs(v.price_modifier))} to base price
+                        </span>
+                      ) : null}
                     </span>
                   </label>
-                ))}
-              </div>
-            </div>
+                );
+              })}
+            </fieldset>
           )}
 
-          {/* Add-ons */}
-          <div className="space-y-2.5">
-            <p className="font-sans text-xs font-semibold text-stone-500 uppercase tracking-widest">
-              Add-ons
-            </p>
-            <div className="space-y-2">
-              {ADDON_OPTIONS.map((addon) => (
-                <label
-                  key={addon.id}
-                  className="flex items-center justify-between p-3 rounded-xl border border-stone-200 cursor-pointer hover:border-stone-300 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      checked={addons[addon.id]}
-                      onChange={() => toggleAddon(addon.id)}
-                      className="rounded accent-stone-900"
-                    />
-                    <div>
-                      <p className="font-sans font-medium text-stone-800 text-sm">
-                        {addon.label}
-                      </p>
-                      <p className="font-sans text-xs text-stone-400">
-                        {addon.description}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="font-sans text-xs text-stone-500">
-                    +₹{addon.price}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Stock */}
-          {product.in_stock ? (
-            <div className="bg-emerald-50 border border-emerald-200/60 rounded-xl p-3">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-sans text-xs font-semibold text-emerald-700">
-                  In Stock
-                </span>
-                {product.stock_quantity && (
-                  <span className="font-sans text-xs text-stone-400">
-                    Only {product.stock_quantity} left
-                  </span>
-                )}
-              </div>
-              <Progress
-                value={
-                  product.stock_quantity
-                    ? Math.min((product.stock_quantity / 100) * 100, 100)
-                    : 80
-                }
-                className="h-1 bg-emerald-100 [&>div]:bg-emerald-500"
-              />
-            </div>
-          ) : (
-            <div className="bg-amber-50 border border-amber-200/60 rounded-xl p-3 flex items-center gap-2">
-              <Clock className="w-4 h-4 text-amber-600 shrink-0" />
-              <span className="font-sans text-xs text-amber-700">
-                Restocking soon — join waitlist
-              </span>
-            </div>
-          )}
-
-          {/* Error */}
-          {cartError && (
-            <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-              {cartError}
-            </p>
-          )}
-
-          {/* CTA */}
-          <div className="space-y-2.5 pt-1 border-t border-stone-100">
+          {maxQty > 1 && available && (
             <div className="flex items-center justify-between">
-              <span className="font-sans text-xs text-stone-400">Total</span>
-              <span className="font-display text-xl text-stone-900">
-                ₹{total.toLocaleString()}
-              </span>
-            </div>
-
-            <Button
-              size="lg"
-              onClick={handleAddToCart}
-              disabled={!product.in_stock || addingToCart}
-              className={`w-full h-12 font-sans font-semibold gap-2 transition-all duration-300 ${
-                addedToCart
-                  ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                  : "bg-stone-900 hover:bg-stone-800 text-white"
-              } disabled:opacity-40`}
-            >
-              {addingToCart ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Adding...
-                </>
-              ) : addedToCart ? (
-                <>
-                  <Check className="w-4 h-4" /> Added to Cart!
-                </>
-              ) : (
-                <>
-                  <ShoppingCart className="w-4 h-4" /> Add to Cart
-                </>
-              )}
-            </Button>
-
-            {product.in_stock ? (
-              <Button
-                size="lg"
-                variant="outline"
-                onClick={handleBuyNow}
-                className="w-full h-12 font-sans border-stone-300 text-stone-700 hover:border-stone-900 hover:text-stone-900 gap-2"
-              >
-                <Zap className="w-4 h-4" />
-                Buy Now
-              </Button>
-            ) : (
-              <Button
-                size="lg"
-                variant="outline"
-                disabled
-                className="w-full h-12 font-sans opacity-40"
-              >
-                Out of Stock
-              </Button>
-            )}
-          </div>
-
-          {/* Trust badges */}
-          <div className="grid grid-cols-2 gap-2 pt-3 border-t border-stone-100">
-            {TRUST_BADGES.map(({ icon: Icon, label }) => (
-              <div
-                key={label}
-                className="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-stone-50 border border-stone-100"
-              >
-                <Icon className="w-4 h-4 text-stone-400" />
-                <p className="font-sans text-[10px] text-stone-500 text-center leading-tight">
-                  {label}
-                </p>
+              <span className="text-sm font-medium">Quantity</span>
+              <div className="inline-flex items-center rounded-full border border-input">
+                <button aria-label="Decrease quantity" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1} className="grid size-10 place-items-center rounded-full transition hover:bg-secondary disabled:opacity-40">
+                  <Minus className="size-4" />
+                </button>
+                <span className="w-8 text-center text-sm font-semibold" aria-live="polite">{quantity}</span>
+                <button aria-label="Increase quantity" onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))} disabled={quantity >= maxQty} className="grid size-10 place-items-center rounded-full transition hover:bg-secondary disabled:opacity-40">
+                  <Plus className="size-4" />
+                </button>
               </div>
-            ))}
+            </div>
+          )}
+
+          {available ? (
+            stock !== null && stock <= 5 && (
+              <p className="flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+                <Clock className="size-4" /> Only {stock} left in stock
+              </p>
+            )
+          ) : (
+            <p className="flex items-center gap-2 rounded-xl bg-stone-100 px-3 py-2.5 text-sm font-medium text-stone-700">
+              <Clock className="size-4" /> This item is currently sold out
+            </p>
+          )}
+
+          {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+
+          <div className="space-y-2.5">
+            <button
+              onClick={() => addToCart(false)}
+              disabled={!available || busy !== null}
+              className={cn(
+                "inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-base font-semibold text-white shadow-soft transition-all disabled:cursor-not-allowed disabled:opacity-50",
+                added ? "bg-emerald-600" : "bg-ink hover:bg-brand hover:shadow-glow",
+              )}
+            >
+              {busy === "cart" ? <><Loader2 className="size-4 animate-spin" /> Adding…</> : added ? <><Check className="size-4" /> Added to cart</> : <><ShoppingBag className="size-4" /> Add to cart</>}
+            </button>
+            <button
+              onClick={() => addToCart(true)}
+              disabled={!available || busy !== null}
+              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-ink/20 bg-white text-base font-semibold transition hover:border-ink disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {busy === "buy" ? <Loader2 className="size-4 animate-spin" /> : <Zap className="size-4" />} Buy now
+            </button>
           </div>
+
+          <p className="flex items-center justify-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+            <ShieldCheck className="size-4 text-emerald-600" /> Secure checkout · Taxes calculated at checkout
+          </p>
         </div>
       </div>
-
-      {/* Login Dialog */}
-      <AlertDialog open={showLoginDialog} onOpenChange={setShowLoginDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Sign In Required</AlertDialogTitle>
-            <AlertDialogDescription>
-              Please log in to {loginAction === "buy-now" ? "proceed with checkout" : "add items to your cart"}. It only takes a moment!
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleLoginRedirect}>
-              Go to Login
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <SignInDialog open={Boolean(askLogin)} onOpenChange={(o) => !o && setAskLogin(null)} action={askLogin || "continue"} />
     </>
   );
 }

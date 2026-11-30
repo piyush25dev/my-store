@@ -20,8 +20,8 @@ import { ImageUploadPanel } from "./SharedComponents";
 
 function DigitalFields({ formData, onChange }) {
   return (
-    <div className="space-y-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
-      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Digital Options</p>
+    <div className="space-y-4 p-4 bg-stone-50 rounded-xl border border-stone-100">
+      <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Digital Options</p>
       <Field label="Delivery URL" hint="Direct download or external link">
         <input type="url" name="digital_delivery_url" value={formData.digital_delivery_url}
           onChange={onChange} placeholder="https://…" className={inputCls} />
@@ -37,8 +37,8 @@ function DigitalFields({ formData, onChange }) {
       <div className="flex items-center gap-3 py-1">
         <input type="checkbox" name="lifetime_updates" id="lifetime_updates"
           checked={formData.lifetime_updates} onChange={onChange}
-          className="w-4 h-4 rounded border-slate-300 accent-slate-800 cursor-pointer" />
-        <label htmlFor="lifetime_updates" className="text-sm font-medium text-slate-700 cursor-pointer">
+          className="w-4 h-4 rounded border-stone-300 accent-stone-800 cursor-pointer" />
+        <label htmlFor="lifetime_updates" className="text-sm font-medium text-stone-700 cursor-pointer">
           Lifetime updates included
         </label>
       </div>
@@ -48,8 +48,8 @@ function DigitalFields({ formData, onChange }) {
 
 function PhysicalFields({ formData, onChange, onDim }) {
   return (
-    <div className="space-y-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
-      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Physical Options</p>
+    <div className="space-y-4 p-4 bg-stone-50 rounded-xl border border-stone-100">
+      <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Physical Options</p>
       <div className="grid grid-cols-2 gap-4">
         <Field label="Stock Quantity">
           <input type="number" name="stock_quantity" value={formData.stock_quantity}
@@ -65,11 +65,11 @@ function PhysicalFields({ formData, onChange, onDim }) {
         </Field>
       </div>
       <div>
-        <p className="text-sm font-medium text-slate-700 mb-1.5">Dimensions (cm)</p>
+        <p className="text-sm font-medium text-stone-700 mb-1.5">Dimensions (cm)</p>
         <div className="grid grid-cols-3 gap-2">
           {["length", "width", "height"].map((dim) => (
             <div key={dim}>
-              <p className="text-[10px] text-slate-400 capitalize mb-1">{dim}</p>
+              <p className="text-[10px] text-stone-400 capitalize mb-1">{dim}</p>
               <input type="number" min="0" value={formData.dimensions[dim]}
                 onChange={(e) => onDim(dim, e.target.value)} placeholder="0" className={inputCls} />
             </div>
@@ -82,8 +82,8 @@ function PhysicalFields({ formData, onChange, onDim }) {
 
 function ServiceFields({ formData, onChange }) {
   return (
-    <div className="space-y-4 p-4 bg-slate-50 rounded-xl border border-slate-100">
-      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Service Options</p>
+    <div className="space-y-4 p-4 bg-stone-50 rounded-xl border border-stone-100">
+      <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider">Service Options</p>
       <Field label="Turnaround Days" hint="How long to complete this service">
         <input type="number" name="delivery_days" value={formData.delivery_days}
           onChange={onChange} min="1" placeholder="3" className={inputCls} />
@@ -103,18 +103,18 @@ function ListEditor({ items, onChange, renderRow, emptyLabel, addLabel, newItem 
   return (
     <div className="space-y-3">
       {items.length === 0 && (
-        <p className="text-sm text-slate-400 text-center py-4 border border-dashed border-slate-200 rounded-lg">
+        <p className="text-sm text-stone-400 text-center py-4 border border-dashed border-stone-200 rounded-lg">
           {emptyLabel}
         </p>
       )}
       {items.map((item, i) => (
         <div key={item._key ?? item.id ?? i}
-          className="p-3 border border-slate-200 rounded-lg bg-slate-50/60 space-y-2">
+          className="p-3 border border-stone-200 rounded-lg bg-stone-50/60 space-y-2">
           {renderRow(item, i, update, remove)}
         </div>
       ))}
       <button type="button" onClick={add}
-        className="w-full flex items-center justify-center gap-2 px-3 py-2 border border-dashed border-slate-300 rounded-lg text-sm text-slate-500 hover:border-slate-400 hover:text-slate-700 transition-colors">
+        className="w-full flex items-center justify-center gap-2 px-3 py-2 border border-dashed border-stone-300 rounded-lg text-sm text-stone-500 hover:border-stone-400 hover:text-stone-700 transition-colors">
         <Plus className="w-4 h-4" />{addLabel}
       </button>
     </div>
@@ -131,7 +131,7 @@ function FaqsEditor({ items, onChange }) {
             <input value={item.question} onChange={(e) => update(i, "question", e.target.value)}
               placeholder="Question" className={`${inputCls} flex-1`} />
             <button type="button" onClick={() => remove(i)}
-              className="p-1.5 text-slate-400 hover:text-red-500 transition-colors mt-0.5">
+              className="p-1.5 text-stone-400 hover:text-red-500 transition-colors mt-0.5">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -154,7 +154,7 @@ function HighlightsEditor({ items, onChange }) {
           <input value={item.highlight_text || ""} onChange={(e) => update(i, "highlight_text", e.target.value)}
             placeholder="Highlight text" className={inputCls} />
           <button type="button" onClick={() => remove(i)}
-            className="p-1.5 text-slate-400 hover:text-red-500 transition-colors shrink-0">
+            className="p-1.5 text-stone-400 hover:text-red-500 transition-colors shrink-0">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -175,12 +175,12 @@ function DetailsEditor({ items, onChange }) {
             <input value={item.detail_value || ""} onChange={(e) => update(i, "detail_value", e.target.value)}
               placeholder="Value (e.g. 240 MB)" className={`${inputCls} flex-1`} />
             <button type="button" onClick={() => remove(i)}
-              className="p-1.5 text-slate-400 hover:text-red-500 transition-colors">
+              className="p-1.5 text-stone-400 hover:text-red-500 transition-colors">
               <X className="w-4 h-4" />
             </button>
           </div>
           <input value={item.detail_category || ""} onChange={(e) => update(i, "detail_category", e.target.value)}
-            placeholder="Category (e.g. Contents) — optional" className={`${inputCls} text-slate-500`} />
+            placeholder="Category (e.g. Contents) — optional" className={`${inputCls} text-stone-500`} />
         </>
       )}
     />
@@ -205,7 +205,7 @@ function VariantsEditor({ items, onChange }) {
               ))}
             </select>
             <button type="button" onClick={() => remove(i)}
-              className="p-1.5 text-slate-400 hover:text-red-500 transition-colors shrink-0">
+              className="p-1.5 text-stone-400 hover:text-red-500 transition-colors shrink-0">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -213,11 +213,11 @@ function VariantsEditor({ items, onChange }) {
             <input value={item.sku || ""} onChange={(e) => update(i, "sku", e.target.value)}
               placeholder="SKU" className={inputCls} />
             <input type="number" value={item.price_modifier || ""} onChange={(e) => update(i, "price_modifier", e.target.value)}
-              placeholder="Price ±(₹)" step="0.01" className={inputCls} />
+              placeholder="Extra price (₹)" title="Added to the base price. Leave empty or 0 for no change." step="0.01" className={inputCls} />
             <input type="number" value={item.stock_quantity || ""} onChange={(e) => update(i, "stock_quantity", e.target.value)}
               placeholder="Stock" min="0" className={inputCls} />
           </div>
-          <p className="text-[10px] text-slate-400">Availability is auto-set from stock quantity by the database.</p>
+          <p className="text-[10px] text-stone-400">Extra price is added on top of the product price (use 0 for no change). Availability is auto-set from stock.</p>
         </>
       )}
     />
@@ -288,6 +288,7 @@ export default function ProductModal({ isOpen, onClose, onSuccess, editProduct =
       setFormData(INITIAL_FORM);
       setImages([]); setFaqs([]); setHighlights([]); setDetails([]); setVariants([]);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, editProduct]);
 
   const handleChange = (e) => {
@@ -425,19 +426,19 @@ export default function ProductModal({ isOpen, onClose, onSuccess, editProduct =
 
   return (
     <div className="fixed inset-0 backdrop-blur-sm z-50 flex items-start sm:items-center justify-center sm:p-4 overflow-y-auto">
-      <Card className="relative w-full sm:max-w-2xl border-0 sm:border sm:border-slate-200/60 shadow-2xl flex flex-col min-h-screen sm:min-h-0 sm:max-h-[90vh] sm:rounded-xl rounded-none my-0 sm:my-auto">
+      <Card className="relative w-full sm:max-w-2xl border-0 sm:border sm:border-stone-200/60 shadow-2xl flex flex-col min-h-screen sm:min-h-0 sm:max-h-[90vh] sm:rounded-xl rounded-none my-0 sm:my-auto">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-10 p-1.5 hover:bg-slate-100 rounded-lg transition-colors"
+          className="absolute top-4 right-4 z-10 p-1.5 hover:bg-stone-100 rounded-lg transition-colors"
         >
-          <X className="w-5 h-5 text-slate-500" />
+          <X className="w-5 h-5 text-stone-500" />
         </button>
 
-        <CardHeader className="border-b border-slate-100 pb-0 shrink-0 pt-4 px-6 pr-12">
-          <h2 className="text-lg font-semibold text-slate-900 mb-3">
+        <CardHeader className="border-b border-stone-100 pb-0 shrink-0 pt-4 px-6 pr-12">
+          <h2 className="text-lg font-semibold text-stone-900 mb-3">
             {isEdit ? `Edit: ${editProduct.name}` : "Create New Product"}
           </h2>
-          <div className="flex gap-0 border-b border-slate-100 -mx-6 px-6">
+          <div className="flex gap-0 border-b border-stone-100 -mx-6 px-6">
             {TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -445,8 +446,8 @@ export default function ProductModal({ isOpen, onClose, onSuccess, editProduct =
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px
                   ${activeTab === tab.id
-                    ? "border-slate-900 text-slate-900"
-                    : "border-transparent text-slate-400 hover:text-slate-600"}`}
+                    ? "border-stone-900 text-stone-900"
+                    : "border-transparent text-stone-400 hover:text-stone-600"}`}
               >
                 {tab.label}
               </button>
@@ -487,7 +488,7 @@ export default function ProductModal({ isOpen, onClose, onSuccess, editProduct =
                 <Field label="URL Slug" hint="Auto-generated from name, editable">
                   <input type="text" name="slug" value={formData.slug}
                     onChange={(e) => setFormData((prev) => ({ ...prev, slug: e.target.value }))}
-                    placeholder="auto-generated-from-name" className={`${inputCls} text-slate-500`} />
+                    placeholder="auto-generated-from-name" className={`${inputCls} text-stone-500`} />
                 </Field>
                 <Field label="Short Description" required hint="One-line summary for listings">
                   <input type="text" name="short_description" value={formData.short_description}
@@ -520,30 +521,30 @@ export default function ProductModal({ isOpen, onClose, onSuccess, editProduct =
                 {formData.type === "physical" && <PhysicalFields formData={formData} onChange={handleChange} onDim={handleDim} />}
                 {formData.type === "service"  && <ServiceFields  formData={formData} onChange={handleChange} />}
 
-                <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100">
+                <div className="flex items-center gap-3 p-3 bg-stone-50 rounded-lg border border-stone-100">
                   <input type="checkbox" name="featured" checked={formData.featured}
                     onChange={handleChange} id="featured"
-                    className="w-4 h-4 rounded border-slate-300 accent-slate-800 cursor-pointer" />
-                  <label htmlFor="featured" className="text-sm font-medium text-slate-700 cursor-pointer">
+                    className="w-4 h-4 rounded border-stone-300 accent-stone-800 cursor-pointer" />
+                  <label htmlFor="featured" className="text-sm font-medium text-stone-700 cursor-pointer">
                     Feature this product on homepage
                   </label>
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-sm font-medium text-slate-700">
+                  <p className="text-sm font-medium text-stone-700">
                     Product Images{" "}
-                    <span className="ml-1.5 text-xs font-normal text-slate-400">(optional)</span>
+                    <span className="ml-1.5 text-xs font-normal text-stone-400">(optional)</span>
                   </p>
                   <ImageUploadPanel images={images} onChange={setImages} />
                 </div>
 
                 <div className="flex gap-3 pt-2">
                   <button type="button" onClick={onClose}
-                    className="flex-1 px-4 py-2.5 border border-slate-200 rounded-lg text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors">
+                    className="flex-1 px-4 py-2.5 border border-stone-200 rounded-lg text-stone-700 text-sm font-medium hover:bg-stone-50 transition-colors">
                     Cancel
                   </button>
                   <button type="submit" disabled={isLoading}
-                    className="flex-1 px-4 py-2.5 bg-gradient-to-r from-slate-900 to-slate-700 text-white rounded-lg text-sm font-medium hover:from-slate-800 hover:to-slate-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+                    className="flex-1 px-4 py-2.5 bg-gradient-to-r from-stone-900 to-stone-700 text-white rounded-lg text-sm font-medium hover:from-stone-800 hover:to-stone-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
                     {isLoading && <Loader className="w-4 h-4 animate-spin" />}
                     {uploadingImages
                       ? "Uploading…"
@@ -566,13 +567,13 @@ export default function ProductModal({ isOpen, onClose, onSuccess, editProduct =
                 </div>
               )}
               {[
-                { label: "FAQs",         badge: "Q", badgeCls: "bg-slate-100 text-slate-500",   Editor: FaqsEditor,       state: faqs,       setState: setFaqs },
+                { label: "FAQs",         badge: "Q", badgeCls: "bg-stone-100 text-stone-500",   Editor: FaqsEditor,       state: faqs,       setState: setFaqs },
                 { label: "Highlights",   badge: "★", badgeCls: "bg-amber-100 text-amber-600",   Editor: HighlightsEditor, state: highlights, setState: setHighlights },
                 { label: "Spec Details", badge: "≡", badgeCls: "bg-blue-100 text-blue-600",     Editor: DetailsEditor,    state: details,    setState: setDetails },
                 { label: "Variants",     badge: "V", badgeCls: "bg-purple-100 text-purple-600", Editor: VariantsEditor,   state: variants,   setState: setVariants },
               ].map(({ label, badge, badgeCls, Editor, state, setState }) => (
                 <section key={label}>
-                  <h3 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                  <h3 className="text-sm font-semibold text-stone-700 mb-3 flex items-center gap-2">
                     <span className={`w-5 h-5 ${badgeCls} rounded text-[10px] font-bold flex items-center justify-center`}>
                       {badge}
                     </span>
@@ -581,13 +582,13 @@ export default function ProductModal({ isOpen, onClose, onSuccess, editProduct =
                   <Editor items={state} onChange={setState} />
                 </section>
               ))}
-              <div className="flex gap-3 pt-2 border-t border-slate-100">
+              <div className="flex gap-3 pt-2 border-t border-stone-100">
                 <button type="button" onClick={onClose}
-                  className="flex-1 px-4 py-2.5 border border-slate-200 rounded-lg text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors">
+                  className="flex-1 px-4 py-2.5 border border-stone-200 rounded-lg text-stone-700 text-sm font-medium hover:bg-stone-50 transition-colors">
                   Close
                 </button>
                 <button type="button" onClick={handleSaveDetails} disabled={savingDetails}
-                  className="flex-1 px-4 py-2.5 bg-gradient-to-r from-slate-900 to-slate-700 text-white rounded-lg text-sm font-medium hover:from-slate-800 hover:to-slate-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+                  className="flex-1 px-4 py-2.5 bg-gradient-to-r from-stone-900 to-stone-700 text-white rounded-lg text-sm font-medium hover:from-stone-800 hover:to-stone-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
                   {savingDetails && <Loader className="w-4 h-4 animate-spin" />}
                   {savingDetails ? "Saving…" : "Save Details"}
                 </button>

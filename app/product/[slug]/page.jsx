@@ -1,76 +1,69 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { use } from "react";
+import { use, useEffect, useState } from "react";
 import ProductIndex from "@/components/direction-3-premium/Product/ProductIndex";
 import { ProductNotFound } from "@/components/ui/not-found";
 
-async function getProduct(slug) {
-  const response = await fetch(`/api/products/${slug}`);
-  if (!response.ok) return null;
-  const data = await response.json();
-  return data.product;
-}
-
-async function getRelatedProducts(excludeId) {
-  const response = await fetch(`/api/products?limit=20`);
-  if (!response.ok) return [];
-  const data = await response.json();
-  return data.products.filter((p) => p.id !== excludeId).slice(0, 4);
+function PageSkeleton() {
+  return (
+    <div className="container-page py-8" aria-busy="true" aria-label="Loading product">
+      <div className="skeleton mb-6 h-5 w-32" />
+      <div className="grid gap-8 lg:grid-cols-3">
+        <div className="skeleton aspect-[4/3] lg:col-span-2" />
+        <div className="skeleton h-96" />
+      </div>
+    </div>
+  );
 }
 
 export default function ProductPage({ params }) {
   const { slug } = use(params);
-  const [product, setProduct] = useState(null);
-  const [related, setRelated] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const [state, setState] = useState({ status: "loading", product: null, related: [] });
 
   useEffect(() => {
-    // Reset document title on component unmount
+    const controller = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch(`/api/products/${encodeURIComponent(slug)}`, { signal: controller.signal });
+        if (res.status === 404) return setState({ status: "notfound", product: null, related: [] });
+        if (!res.ok) throw new Error("Failed to load product");
+        const { product } = await res.json();
+
+        document.title = `${product.name} | Creator Studio`;
+
+        // Related: same type first, then anything else
+        let related = [];
+        try {
+          const relRes = await fetch("/api/products?limit=24", { signal: controller.signal });
+          if (relRes.ok) {
+            const { products } = await relRes.json();
+            const others = products.filter((p) => p.id !== product.id);
+            related = [...others.filter((p) => p.type === product.type), ...others.filter((p) => p.type !== product.type)].slice(0, 4);
+          }
+        } catch (err) {
+          if (err.name === "AbortError") return;
+        }
+        setState({ status: "ready", product, related });
+      } catch (err) {
+        if (err.name !== "AbortError") setState({ status: "error", product: null, related: [] });
+      }
+    })();
     return () => {
+      controller.abort();
       document.title = "Creator Studio";
     };
-  }, []);
-
-  useEffect(() => {
-    if (!slug) { setNotFound(true); return; }
-
-    async function load() {
-      try {
-        const p = await getProduct(slug);
-        if (!p) { setNotFound(true); return; }
-        
-        // Update document title with product name
-        document.title = `${p.name} | Creator Studio`;
-        
-        const rel = await getRelatedProducts(p.id);
-        setProduct(p);
-        setRelated(rel);
-      } catch (err) {
-        console.error("Error loading product:", err);
-        setNotFound(true);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    load();
   }, [slug]);
 
-  if (loading) {
+  if (state.status === "loading") return <PageSkeleton />;
+  if (state.status === "notfound") return <ProductNotFound backUrl="/" />;
+  if (state.status === "error") {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-300 border-t-gray-900" />
+      <div className="container-page py-24 text-center">
+        <h1 className="text-2xl font-bold">We couldn&apos;t load this product</h1>
+        <p className="mt-2 text-muted-foreground">Please check your connection and try again.</p>
+        <button onClick={() => location.reload()} className="mt-6 rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-cream">Reload</button>
       </div>
     );
   }
-
-  if (notFound) return <ProductNotFound backUrl="/store" />;
-
-  return (
-    <div>
-      <ProductIndex product={product} related={related} />
-    </div>
-  );
+  return <ProductIndex product={state.product} related={state.related} />;
 }

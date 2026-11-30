@@ -1,10 +1,13 @@
-import LoginPage from '@/components/direction-3-premium/Auth/LoginPage'
-import React from 'react'
+import { Suspense } from "react";
+import LoginPage from "@/components/direction-3-premium/Auth/LoginPage";
 
-export default function page() {
+export const metadata = { title: "Sign in" };
+
+export default function Page() {
+  // useSearchParams() needs a Suspense boundary
   return (
-    <div>
-      <LoginPage/>
-    </div>
-  )
+    <Suspense fallback={null}>
+      <LoginPage />
+    </Suspense>
+  );
 }

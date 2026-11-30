@@ -24,11 +24,7 @@ export async function DELETE(request, { params }) {
     }
 
     const { id } = await params; // ✅ awaited
-    console.log('DELETE wishlist id received:', id);
-
-    console.log('Deleting wishlist item:', id, 'for user:', user.id); // debug
-
-    const { error, count } = await supabase
+    const { error } = await supabase
       .from('wishlists')
       .delete()
       .eq('id', id)
