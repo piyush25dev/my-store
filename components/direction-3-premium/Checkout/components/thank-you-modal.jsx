@@ -54,11 +54,20 @@ export function ThankYouModal({ open, order, itemCount = 0, paymentMethod }) {
           </dl>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <button onClick={() => go("/")} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-input bg-white text-sm font-semibold transition hover:bg-secondary">
-              <Home className="size-4" /> Keep shopping
+            <button
+              onClick={() => go("/")}
+              className="inline-flex min-h-12 h-12 shrink-0 w-full flex-1 items-center justify-center gap-2 rounded-xl border border-input bg-white px-4 text-sm font-semibold transition hover:bg-secondary sm:w-auto"
+            >
+              <Home className="size-4 shrink-0" />
+              <span>Keep shopping</span>
             </button>
-            <button onClick={() => go("/dashboard/customer/orders")} className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-ink text-sm font-semibold text-cream transition hover:bg-brand">
-              <ListOrdered className="size-4" /> View my orders
+
+            <button
+              onClick={() => go("/dashboard/customer/orders")}
+              className="inline-flex min-h-12 h-12 shrink-0 w-full flex-1 items-center justify-center gap-2 rounded-xl bg-ink px-4 text-sm font-semibold text-cream transition hover:bg-brand sm:w-auto"
+            >
+              <ListOrdered className="size-4 shrink-0" />
+              <span>View my orders</span>
             </button>
           </div>
         </div>
