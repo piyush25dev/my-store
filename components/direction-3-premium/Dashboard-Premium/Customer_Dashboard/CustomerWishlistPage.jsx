@@ -1,221 +1,168 @@
-// components/direction-3-premium/Dashboard-Premium/Customer_Dashboard/Components/WishlistPage.jsx
-// Customer Wishlist Page - Minimal data version with FIXED PRICE
-
+// components/direction-3-premium/Dashboard-Premium/Customer_Dashboard/CustomerWishlistPage.jsx
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import {
-  Heart,
-  ShoppingCart,
-  Star,
-  Trash2,
-  Search,
-  Filter,
-  ChevronDown,
-  AlertCircle,
-  Loader2,
-} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { AlertCircle, Check, ChevronDown, Filter, Heart, Loader2, Search, ShoppingCart, Trash2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import Image from 'next/image';
+import { useCart } from '@/lib/hooks/useCart';
+import { useWishlist } from '@/lib/hooks/useWishlist';
+import { ProductImage } from '@/components/direction-3-premium/Shared/ProductImage';
+import { discountPercent, formatPrice, isAvailable } from '@/lib/pricing';
+import { sortImages, typeLabel } from '@/lib/product-utils';
+
+// Variants (options) of a product, default first.
+async function getVariants(productId) {
+  const { data, error } = await supabase
+    .from('product_variants')
+    .select('id, label, price_modifier, stock_quantity')
+    .eq('product_id', productId)
+    .order('display_order', { ascending: true });
+  if (error) throw new Error(`Could not load product options: ${error.message}`);
+  return data || [];
+}
 
 export default function CustomerWishlistPage() {
+  const { wishlist, loading, error, remove, reload } = useWishlist();
+  const { add } = useCart();
+
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [wishlistItems, setWishlistItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [selectedType, setSelectedType] = useState('all');
   const [deleting, setDeleting] = useState(null);
+  const [busyId, setBusyId] = useState(null); // item being added ('all' for bulk)
+  const [addedIds, setAddedIds] = useState(() => new Set());
+  const [notice, setNotice] = useState(null); // { tone: 'ok' | 'error', text, link? }
 
-  const categories = ['all', 'Design', 'Templates', 'Code', 'Content'];
+  // Real data only: no invented ratings, discounts or stock
+  const items = useMemo(
+    () =>
+      wishlist
+        .filter((w) => w.products)
+        .map((w) => {
+          const p = w.products;
+          const price = Number(p.price) || 0;
+          return {
+            id: w.id,
+            productId: w.product_id,
+            product: p,
+            slug: p.slug,
+            name: p.name || 'Product',
+            type: p.type,
+            typeLabel: typeLabel(p.type),
+            description: p.short_description || '',
+            price,
+            originalPrice: p.original_price > price ? p.original_price : null,
+            discount: discountPercent(price, p.original_price),
+            inStock: isAvailable(p),
+            image: sortImages(p.product_images || [])[0]?.image_url || null,
+            addedDate: new Date(w.created_at).toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' }),
+          };
+        }),
+    [wishlist],
+  );
 
-  // Get fresh token from Supabase (always gets current valid token)
-  const getFreshToken = async () => {
+  const types = useMemo(() => [...new Set(items.map((i) => i.type).filter(Boolean))], [items]);
+
+  const filteredItems = items.filter((item) => {
+    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesSearch && (selectedType === 'all' || item.type === selectedType);
+  });
+
+  const totalSavings = items.reduce((sum, i) => sum + (i.originalPrice ? i.originalPrice - i.price : 0), 0);
+  const availableCount = items.filter((i) => i.inStock).length;
+
+  // Adds one item. Returns { status: 'added' | 'options' | 'soldout', price? }.
+  // - no options            -> add it
+  // - exactly one option    -> nothing to choose, add that one (same default as the product page)
+  // - several options       -> the shopper must pick, so send them to the product page
+  async function addOne(item) {
+    if (!item.inStock) return { status: 'soldout' };
+    const variants = await getVariants(item.productId);
+    if (variants.length > 1) return { status: 'options' };
+
+    const variant = variants[0] || null;
+    if (variant && item.type === 'physical' && Number(variant.stock_quantity) <= 0) return { status: 'soldout' };
+
+    await add({ ...item.product, product_variants: variants }, 1, variant?.id ?? null, variant?.label ?? null);
+    return { status: 'added', price: item.price + (variant?.price_modifier || 0) };
+  }
+
+  async function handleAddToCart(item) {
+    setBusyId(item.id);
+    setNotice(null);
     try {
-
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-
-      if (sessionError) {
-        console.error('[Wishlist] Session error:', sessionError);
-        throw new Error('Failed to get session: ' + sessionError.message);
+      const result = await addOne(item);
+      if (result.status === 'soldout') {
+        setNotice({ tone: 'error', text: `"${item.name}" is sold out.` });
+      } else if (result.status === 'options') {
+        setNotice({ tone: 'error', text: `"${item.name}" has options to choose from.`, link: { href: `/product/${item.slug}`, label: 'Choose options' } });
+      } else if (result.status === 'added') {
+        setAddedIds((prev) => new Set(prev).add(item.id));
+        setNotice({ tone: 'ok', text: `"${item.name}" was added to your cart for ${formatPrice(result.price)}.`, link: { href: '/cart', label: 'View cart' } });
       }
-
-      if (!session?.access_token) {
-        console.error('[Wishlist] No access token in session');
-        throw new Error('Not authenticated - please log in');
-      }
-
-
-
-      return session.access_token;
     } catch (err) {
-      console.error('[Wishlist] Token error:', err);
-      throw err;
-    }
-  };
-
-  // Fetch with fresh token and auto-refresh on 401
-  const fetchWithFreshToken = async (url, options = {}) => {
-    try {
-      const token = await getFreshToken();
-
-
-      const response = await fetch(url, {
-        ...options,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-          ...options.headers,
-        },
-      });
-
-
-      if (response.status === 401) {
-        console.error('[Wishlist] 401 Unauthorized - attempting to refresh token');
-
-        const { error: refreshError } = await supabase.auth.refreshSession();
-        if (refreshError) {
-          throw new Error('Session expired - please log in again');
-        }
-
-        return await fetchWithFreshToken(url, options);
-      }
-
-      if (!response.ok) {
-        const data = await response.json();
-        console.error(`[Wishlist] API error:`, data);
-        throw new Error(data.error || `HTTP ${response.status}`);
-      }
-
-      const data = await response.json();
-      return data;
-    } catch (err) {
-      console.error(`[Wishlist] Fetch error:`, err);
-      throw err;
-    }
-  };
-
-  useEffect(() => {
-    loadWishlist();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const loadWishlist = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const data = await fetchWithFreshToken('/api/wishlist');
-      const apiWishlist = data.wishlist || [];
-
-
-      // Transform wishlist items from API response
-      const transformedItems = apiWishlist.map((item, index) => {
-        const product = item.products || {};
-
-        // Get primary product image
-        const primaryImage = product.product_images?.find(
-          (img) => img.is_primary
-        );
-
-        // Fallback to first available image
-        const productImage =
-          primaryImage?.image_url ||
-          product.product_images?.[0]?.image_url ||
-          null;
-
-        // Price is stored in cents
-        const priceCents = parseInt(product.price || 0);
-        const price = Math.floor(priceCents / 100);
-
-        const originalPrice = Math.floor(price * 1.5);
-        const discount = Math.round(
-          ((originalPrice - price) / originalPrice) * 100
-        );
-
-        return {
-          id: item.id,
-          productId: item.product_id,
-          name: product.name || `Product ${item.product_id}`,
-          category: 'Other',
-          price: `₹${price.toLocaleString()}`,
-          originalPrice: `₹${originalPrice.toLocaleString()}`,
-          discount: `${discount}%`,
-          rating: 4.5,
-          reviews: 0,
-          inStock: true,
-          image: productImage,
-          description: 'Premium product',
-          addedDate: new Date(item.created_at).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-          }),
-        };
-      });
-
-      setWishlistItems(transformedItems);
-    } catch (err) {
-      console.error('[Wishlist] Error loading wishlist:', err);
-      setError(err.message || 'Failed to load wishlist');
+      console.error('[Wishlist] Add to cart failed:', err);
+      setNotice({ tone: 'error', text: `Could not add "${item.name}" to your cart: ${err.message || 'unknown error'}` });
     } finally {
-      setLoading(false);
+      setBusyId(null);
     }
-  };
+  }
 
-  const getRandomGradient = () => {
-    const gradients = [
-      'from-rose-400 to-rose-600',
-      'from-green-400 to-green-600',
-      'from-pink-400 to-pink-600',
-      'from-pink-400 to-pink-600',
-      'from-yellow-400 to-yellow-600',
-      'from-red-400 to-red-600',
-    ];
-    return gradients[Math.floor(Math.random() * gradients.length)];
-  };
-
-  const handleRemoveFromWishlist = async (id) => {
+  async function handleAddAll() {
+    setBusyId('all');
+    setNotice(null);
+    let added = 0;
+    const skipped = [];
     try {
-      setDeleting(id);
-
-      await fetchWithFreshToken(`/api/wishlist/${id}`, {
-        method: 'DELETE',
+      for (const item of filteredItems) {
+        if (addedIds.has(item.id)) continue;
+        try {
+          const result = await addOne(item);
+          if (result.status === 'added') {
+            added += 1;
+            setAddedIds((prev) => new Set(prev).add(item.id));
+          } else skipped.push(item.name);
+        } catch {
+          skipped.push(item.name);
+        }
+      }
+      const parts = [];
+      if (added) parts.push(`${added} item${added === 1 ? '' : 's'} added to your cart.`);
+      if (skipped.length) parts.push(`${skipped.length} skipped (sold out or needs an option): ${skipped.join(', ')}.`);
+      setNotice({
+        tone: added ? 'ok' : 'error',
+        text: parts.join(' ') || 'Everything here is already in your cart.',
+        link: added ? { href: '/cart', label: 'View cart' } : undefined,
       });
+    } finally {
+      setBusyId(null);
+    }
+  }
 
-      // Remove from UI
-      setWishlistItems(wishlistItems.filter((item) => item.id !== id));
+  async function handleRemove(id) {
+    setDeleting(id);
+    try {
+      await remove(id);
     } catch (err) {
-      console.error('[Wishlist] Error removing item:', err);
-      setError(err.message || 'Failed to remove item');
+      setNotice({ tone: 'error', text: err.message || 'Failed to remove item' });
     } finally {
       setDeleting(null);
     }
-  };
+  }
 
-  const filteredItems = wishlistItems.filter((item) => {
-    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
-
-  const totalSavings = wishlistItems.reduce((sum, item) => {
-    const originalPrice = parseInt(item.originalPrice.replace('₹', '').replace(',', ''));
-    const currentPrice = parseInt(item.price.replace('₹', '').replace(',', ''));
-    return sum + (originalPrice - currentPrice);
-  }, 0);
+  const Header = (
+    <div>
+      <h1 className="text-3xl font-bold text-stone-900">Your Wishlist</h1>
+      <p className="text-stone-600 mt-1">Save and manage your favorite items</p>
+    </div>
+  );
 
   if (loading) {
     return (
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold text-stone-900">Your Wishlist</h1>
-          <p className="text-stone-600 mt-1">Save and manage your favorite items</p>
-        </div>
+        {Header}
         <div className="flex items-center justify-center py-12">
-          <div className="text-center">
-            <Loader2 className="w-12 h-12 text-blue-600 animate-spin mx-auto mb-4" />
-            <p className="text-stone-600">Loading your wishlist...</p>
-          </div>
+          <Loader2 className="w-10 h-10 text-stone-400 animate-spin" aria-label="Loading your wishlist" />
         </div>
       </div>
     );
@@ -223,190 +170,159 @@ export default function CustomerWishlistPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-stone-900">Your Wishlist</h1>
-        <p className="text-stone-600 mt-1">Save and manage your favorite items</p>
-      </div>
+      {Header}
 
-      {/* Error Alert */}
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-2xl p-4 flex items-start gap-3">
+        <div role="alert" className="bg-red-50 border border-red-200 rounded-2xl p-4 flex items-start gap-3">
           <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-red-800 font-medium">Error loading wishlist</p>
             <p className="text-red-700 text-sm mt-1">{error}</p>
-            <button
-              onClick={loadWishlist}
-              className="mt-2 text-red-600 hover:text-red-700 text-sm font-medium underline"
-            >
-              Retry
-            </button>
+            <button onClick={reload} className="mt-2 text-red-600 hover:text-red-700 text-sm font-medium underline">Retry</button>
           </div>
         </div>
       )}
 
-      {/* Stats */}
-      {wishlistItems.length > 0 && (
+      {notice && (
+        <div
+          role="status"
+          className={`rounded-xl border px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-2 ${
+            notice.tone === 'ok' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-900'
+          }`}
+        >
+          <span>{notice.text}</span>
+          {notice.link && <Link href={notice.link.href} className="font-semibold underline underline-offset-2">{notice.link.label}</Link>}
+        </div>
+      )}
+
+      {items.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-2xl p-6 border border-red-200/50">
-            <p className="text-red-600 text-sm font-medium">Total Items</p>
-            <p className="text-3xl font-bold text-red-900 mt-2">{wishlistItems.length}</p>
+          <div className="bg-gradient-to-br from-rose-50 to-rose-100 rounded-2xl p-6 border border-rose-200/50">
+            <p className="text-rose-600 text-sm font-medium">Total Items</p>
+            <p className="text-3xl font-bold text-rose-900 mt-2">{items.length}</p>
           </div>
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-6 border border-green-200/50">
-            <p className="text-green-600 text-sm font-medium">Total Savings</p>
-            <p className="text-3xl font-bold text-green-900 mt-2">₹{totalSavings.toLocaleString()}</p>
+          <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl p-6 border border-emerald-200/50">
+            <p className="text-emerald-600 text-sm font-medium">Total Savings</p>
+            <p className="text-3xl font-bold text-emerald-900 mt-2">{formatPrice(totalSavings)}</p>
           </div>
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 border border-blue-200/50">
-            <p className="text-blue-600 text-sm font-medium">In Stock</p>
-            <p className="text-3xl font-bold text-blue-900 mt-2">
-              {wishlistItems.filter((item) => item.inStock).length}
-            </p>
+          <div className="bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl p-6 border border-amber-200/50">
+            <p className="text-amber-600 text-sm font-medium">Available</p>
+            <p className="text-3xl font-bold text-amber-900 mt-2">{availableCount}</p>
           </div>
         </div>
       )}
 
-      {/* Filters */}
-      <div className="bg-white rounded-2xl border border-stone-200/60 p-6 shadow-sm space-y-4">
+      <div className="bg-white rounded-2xl border border-stone-200/60 p-6 shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Search */}
-          <div className="relative">
+          <label className="relative block">
+            <span className="sr-only">Search wishlist</span>
             <Search className="absolute left-3 top-3 w-5 h-5 text-stone-400" />
             <input
               type="text"
               placeholder="Search wishlist..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring/30"
             />
-          </div>
+          </label>
 
-          {/* Category Filter */}
-          <div className="relative">
+          <label className="relative block">
+            <span className="sr-only">Filter by type</span>
             <Filter className="absolute left-3 top-3 w-5 h-5 text-stone-400" />
             <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer"
+              value={selectedType}
+              onChange={(e) => setSelectedType(e.target.value)}
+              className="w-full pl-10 pr-10 py-2.5 bg-stone-50 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-ring/30 appearance-none cursor-pointer"
             >
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat === 'all' ? 'All Categories' : cat}
-                </option>
+              <option value="all">All types</option>
+              {types.map((t) => (
+                <option key={t} value={t}>{typeLabel(t)}</option>
               ))}
             </select>
             <ChevronDown className="absolute right-3 top-3 w-5 h-5 text-stone-400 pointer-events-none" />
-          </div>
+          </label>
 
-          {/* Add All to Cart */}
-          <button className="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-2.5 transition-all duration-300">
-            <ShoppingCart className="w-5 h-5" />
-            Add All to Cart
+          <button
+            onClick={handleAddAll}
+            disabled={busyId !== null || filteredItems.length === 0}
+            className="flex items-center justify-center gap-2 bg-ink hover:bg-brand text-cream rounded-lg py-2.5 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {busyId === 'all' ? <Loader2 className="w-5 h-5 animate-spin" /> : <ShoppingCart className="w-5 h-5" />}
+            {busyId === 'all' ? 'Adding…' : 'Add all to cart'}
           </button>
         </div>
       </div>
 
-      {/* Wishlist Items Grid */}
       {filteredItems.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredItems.map((item) => (
-            <div
-              key={item.id}
-              className="bg-white rounded-2xl border border-stone-200/60 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden group"
-            >
-              {/* Image */}
-              <div className="relative overflow-hidden h-48 w-full bg-stone-100">
-                {item.image ? (
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    fill
-                    unoptimized
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  />
-                ) : (
-                  <div className={`h-full w-full bg-gradient-to-br ${getRandomGradient()}`} />
-                )}
-              </div>
+          {filteredItems.map((item) => {
+            const added = addedIds.has(item.id);
+            const busy = busyId === item.id;
+            return (
+              <div key={item.id} className="bg-white rounded-2xl border border-stone-200/60 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden group">
+                <Link href={`/product/${item.slug}`} className="relative block overflow-hidden h-48 w-full bg-stone-100" aria-label={item.name}>
+                  <ProductImage src={item.image} alt={item.name} type={item.type} className="transition-transform duration-500 group-hover:scale-105" sizes="(max-width: 768px) 100vw, 33vw" />
+                  {item.discount > 0 && (
+                    <span className="absolute left-3 top-3 rounded-full bg-brand px-2.5 py-1 text-xs font-bold text-white">-{item.discount}%</span>
+                  )}
+                  {!item.inStock && (
+                    <span className="absolute inset-0 grid place-items-center bg-ink/55 text-sm font-semibold text-white">Sold out</span>
+                  )}
+                </Link>
 
-              {/* Content */}
-              <div className="p-6 space-y-4">
-                {/* Category & Date */}
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full">
-                    {item.category}
-                  </span>
-                  <span className="text-xs text-stone-500">Added {item.addedDate}</span>
-                </div>
-
-                {/* Title */}
-                <h3 className="font-bold text-stone-900 line-clamp-2">{item.name}</h3>
-
-                {/* Description */}
-                <p className="text-sm text-stone-600 line-clamp-2">{item.description}</p>
-
-                {/* Rating */}
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-0.5">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-4 h-4 ${i < Math.floor(item.rating) ? 'fill-yellow-400 text-yellow-400' : 'text-stone-300'
-                          }`}
-                      />
-                    ))}
+                <div className="p-6 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full">{item.typeLabel}</span>
+                    <span className="text-xs text-stone-500">Added {item.addedDate}</span>
                   </div>
-                  <span className="text-sm text-stone-600">
-                    {item.rating} ({item.reviews} reviews)
-                  </span>
-                </div>
 
-                {/* Price */}
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-stone-900">{item.price}</span>
-                  <span className="text-lg text-stone-400 line-through">{item.originalPrice}</span>
-                </div>
+                  <h3 className="font-bold text-stone-900 line-clamp-2">
+                    <Link href={`/product/${item.slug}`} className="hover:text-brand">{item.name}</Link>
+                  </h3>
+                  {item.description && <p className="text-sm text-stone-600 line-clamp-2">{item.description}</p>}
 
-                {/* Actions */}
-                <div className="flex gap-3 pt-4 border-t border-stone-200">
-                  <button
-                    disabled={!item.inStock}
-                    className={`flex-1 py-2.5 rounded-lg font-medium transition-all duration-300 flex items-center justify-center gap-2 ${item.inStock
-                      ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                      : 'bg-stone-100 text-stone-400 cursor-not-allowed'
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-2xl font-bold text-stone-900">{formatPrice(item.price)}</span>
+                    {item.originalPrice && <span className="text-lg text-stone-400 line-through">{formatPrice(item.originalPrice)}</span>}
+                  </div>
+
+                  <div className="flex gap-3 pt-4 border-t border-stone-200">
+                    <button
+                      onClick={() => handleAddToCart(item)}
+                      disabled={!item.inStock || busy || busyId === 'all'}
+                      className={`flex-1 py-2.5 rounded-lg font-medium transition-all duration-300 flex items-center justify-center gap-2 ${
+                        !item.inStock
+                          ? 'bg-stone-100 text-stone-400 cursor-not-allowed'
+                          : added
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-ink hover:bg-brand text-cream disabled:opacity-60'
                       }`}
-                  >
-                    <ShoppingCart className="w-4 h-4" />
-                    Add to Cart
-                  </button>
-                  <button
-                    onClick={() => handleRemoveFromWishlist(item.id)}
-                    disabled={deleting === item.id}
-                    className="px-4 py-2.5 rounded-lg border border-stone-300 text-stone-600 hover:bg-red-50 hover:border-red-300 hover:text-red-600 transition-all duration-300 disabled:opacity-50"
-                  >
-                    {deleting === item.id ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Trash2 className="w-4 h-4" />
-                    )}
-                  </button>
+                    >
+                      {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : added ? <Check className="w-4 h-4" /> : <ShoppingCart className="w-4 h-4" />}
+                      {!item.inStock ? 'Sold out' : busy ? 'Adding…' : added ? 'Added to cart' : 'Add to cart'}
+                    </button>
+                    <button
+                      onClick={() => handleRemove(item.id)}
+                      disabled={deleting === item.id}
+                      aria-label={`Remove ${item.name} from wishlist`}
+                      className="px-4 py-2.5 rounded-lg border border-stone-300 text-stone-600 hover:bg-red-50 hover:border-red-300 hover:text-red-600 transition-all duration-300 disabled:opacity-50"
+                    >
+                      {deleting === item.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="text-center py-16 bg-white rounded-2xl border border-stone-200/60">
           <Heart className="w-16 h-16 text-stone-300 mx-auto mb-4" />
-          <p className="text-stone-600 font-medium text-lg">
-            {wishlistItems.length === 0 ? 'No items in your wishlist' : 'No items match your search'}
-          </p>
-          <p className="text-stone-500 mt-2">
-            {wishlistItems.length === 0
-              ? 'Start adding items to save them for later'
-              : 'Try adjusting your search or filter'}
-          </p>
+          <p className="text-stone-600 font-medium text-lg">{items.length === 0 ? 'No items in your wishlist' : 'No items match your search'}</p>
+          <p className="text-stone-500 mt-2">{items.length === 0 ? 'Tap the heart on any product to save it for later' : 'Try adjusting your search or filter'}</p>
+          {items.length === 0 && (
+            <Link href="/#collection" className="inline-flex mt-6 items-center rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-cream hover:bg-brand">Browse the store</Link>
+          )}
         </div>
       )}
     </div>

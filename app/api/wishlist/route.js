@@ -45,7 +45,12 @@ export async function GET(request) {
         products (
           id,
           name,
+          slug,
+          type,
           price,
+          original_price,
+          stock_quantity,
+          short_description,
           product_images (
         id,
         alt_text,
