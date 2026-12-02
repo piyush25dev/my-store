@@ -71,6 +71,11 @@ export default function LoginPage() {
           <CheckCircle2 className="mt-0.5 size-4 shrink-0" /> Account created. Confirm your email if asked, then sign in.
         </p>
       )}
+      {params.get("suspended") === "1" && !error && (
+        <p role="alert" className="mb-6 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" /> This account has been suspended. Please contact support.
+        </p>
+      )}
       {error && (
         <p role="alert" className="mb-6 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <AlertCircle className="mt-0.5 size-4 shrink-0" /> {error}

@@ -4,6 +4,7 @@
 // DELETE ?id=<profileId> — delete user profile + auth account
 
 import { createClient } from '@supabase/supabase-js';
+import { mergedPreferences, setLoginBlocked } from '@/lib/server/suspension';
 
 // ─── Shared auth helper ───────────────────────────────────────────────────────
 
@@ -146,18 +147,21 @@ export async function PATCH(request) {
       return Response.json({ error: 'Invalid status. Must be Active or Suspended' }, { status: 400 });
     }
 
-    // Suspension tracked via preferences.suspended — user_role stays 'customer' (enum constraint)
+    const suspended = status === 'Suspended';
+
+    // Keep the user's other preferences; only flip the suspended flag
+    const preferences = await mergedPreferences(adminClient, id, suspended);
     const { error: updateError } = await adminClient
       .from('profiles')
-      .update({
-        preferences: { suspended: status === 'Suspended' },
-        updated_at:  new Date().toISOString(),
-      })
+      .update({ preferences, updated_at: new Date().toISOString() })
       .eq('id', id);
 
     if (updateError) throw updateError;
 
-    return Response.json({ success: true, status });
+    // Actually stop (or restore) sign-in: the flag alone blocks nothing
+    const loginBlocked = await setLoginBlocked(adminClient, id, suspended);
+
+    return Response.json({ success: true, status, loginBlocked: suspended ? loginBlocked : false });
 
   } catch (error) {
     console.error('[admin/users] PATCH error:', error);

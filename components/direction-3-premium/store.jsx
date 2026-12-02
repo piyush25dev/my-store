@@ -133,16 +133,16 @@ export default function StorePremium() {
 
                     <div className="flex flex-col gap-4 sm:flex-row">
                       <Link href={getProductLink(featured.id)} className="flex-1">
-                        <Button 
-                          size="lg" 
+                        <Button
+                          size="lg"
                           className="w-full bg-gradient-to-r from-gray-900 to-gray-800 hover:from-gray-800 hover:to-gray-700 shadow-lg hover:shadow-xl transition-all duration-300"
                         >
                           View Product Details
                         </Button>
                       </Link>
-                      <Button 
-                        size="lg" 
-                        variant="outline" 
+                      <Button
+                        size="lg"
+                        variant="outline"
                         className="border-gray-300 hover:bg-gray-50"
                       >
                         <Heart className="mr-2 h-5 w-5" />
@@ -177,8 +177,8 @@ export default function StorePremium() {
 
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {collection.map((product) => (
-              <Card 
-                key={product.id} 
+              <Card
+                key={product.id}
                 className="group overflow-hidden border border-gray-200 bg-white transition-all duration-300 hover:shadow-2xl hover:-translate-y-2"
               >
                 <CardHeader className="p-0">
@@ -192,7 +192,7 @@ export default function StorePremium() {
                     />
                     {/* Hover overlay */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                    
+
                     {/* Top badges */}
                     <div className="absolute left-4 top-4 flex flex-col gap-2">
                       <Badge className="w-fit border-0 bg-white/90 backdrop-blur-sm text-gray-800 shadow-sm">
@@ -207,9 +207,9 @@ export default function StorePremium() {
 
                     {/* Quick action on hover */}
                     <div className="absolute right-4 top-4 opacity-0 transition-all duration-300 group-hover:opacity-100">
-                      <Button 
-                        size="icon" 
-                        variant="secondary" 
+                      <Button
+                        size="icon"
+                        variant="secondary"
                         className="h-9 w-9 rounded-full bg-white/90 backdrop-blur-sm"
                       >
                         <Heart className="h-4 w-4" />
@@ -247,24 +247,24 @@ export default function StorePremium() {
                     {product.in_stock ? (
                       <>
                         <Link href={getProductLink(product.id)} className="flex-1">
-                          <Button 
-                            variant="outline" 
+                          <Button
+                            variant="outline"
                             className="w-full border-gray-300 hover:bg-gray-50 hover:border-gray-400"
                           >
                             View Details
                           </Button>
                         </Link>
-                        <Button 
-                          size="icon" 
-                          variant="ghost" 
+                        <Button
+                          size="icon"
+                          variant="ghost"
                           className="ml-2 h-10 w-10"
                         >
                           <Share2 className="h-4 w-4" />
                         </Button>
                       </>
                     ) : (
-                      <Button 
-                        disabled 
+                      <Button
+                        disabled
                         className="w-full bg-gray-100 text-gray-500 hover:bg-gray-100"
                       >
                         Currently Unavailable
@@ -278,27 +278,27 @@ export default function StorePremium() {
         </section>
 
         {/* ================= Footer CTA ================= */}
-       <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-gray-900 to-gray-800 p-6 sm:p-8 lg:p-12 text-center">
-      <h4 className="mb-3 sm:mb-4 text-xl sm:text-2xl lg:text-3xl font-bold text-white">
-        Join 5,000+ Creators
-      </h4>
-      <p className="mb-6 sm:mb-8 text-sm sm:text-base text-gray-300 px-2 sm:px-0">
-        Get early access to new products and exclusive discounts
-      </p>
-      <div className="flex flex-col sm:flex-row max-w-md gap-3 sm:gap-4 mx-auto">
-        <input
-          type="email"
-          placeholder="Enter your email"
-          className="flex-1 rounded-full border-0 bg-white/10 px-4 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base text-white placeholder-gray-400 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-white/30 transition-all duration-200"
-        />
-        <Button 
-          size="lg" 
-          className="rounded-full bg-gray-100 text-gray-900 hover:bg-white hover:text-black px-6 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base font-medium whitespace-nowrap"
-        >
-          Subscribe
-        </Button>
-      </div>
-    </div>
+        <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-r from-gray-900 to-gray-800 p-6 sm:p-8 lg:p-12 text-center">
+          <h4 className="mb-3 sm:mb-4 text-xl sm:text-2xl lg:text-3xl font-bold text-white">
+            Join 5,000+ Creators
+          </h4>
+          <p className="mb-6 sm:mb-8 text-sm sm:text-base text-gray-300 px-2 sm:px-0">
+            Get early access to new products and exclusive discounts
+          </p>
+          <div className="flex flex-col sm:flex-row max-w-md gap-3 sm:gap-4 mx-auto">
+            <input
+              type="email"
+              placeholder="Enter your email"
+              className="flex-1 rounded-full border-0 bg-white/10 px-4 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base text-white placeholder-gray-400 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-white/30 transition-all duration-200"
+            />
+            <Button
+              size="lg"
+              className="rounded-full bg-gray-100 text-gray-900 hover:bg-white hover:text-black px-6 sm:px-8 py-2.5 sm:py-3 text-sm sm:text-base font-medium whitespace-nowrap"
+            >
+              Subscribe
+            </Button>
+          </div>
+        </div>
       </div>
     </main>
   );

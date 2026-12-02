@@ -112,70 +112,36 @@ export default function DashboardShell({
       <header className="hidden md:block sticky top-16 z-40 backdrop-blur-xl bg-white/70 border-b border-stone-200/60 shadow-sm">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 py-4 lg:py-5">
           <div className="flex items-center justify-between">
-            {/* <div className="flex items-center gap-6 lg:gap-8 justify-between"> */}
-              <div>
-                <h1 className="text-lg lg:text-xl font-semibold bg-gradient-to-r from-stone-900 via-stone-800 to-stone-700 bg-clip-text text-transparent tracking-tight">
-                  {title}
-                </h1>
-                <p className="text-xs text-stone-500 capitalize mt-0.5">
-                  {currentRole} account
-                </p>
-              </div>
+            <div>
+              <h1 className="text-lg lg:text-xl font-semibold bg-gradient-to-r from-stone-900 via-stone-800 to-stone-700 bg-clip-text text-transparent tracking-tight">
+                {title}
+              </h1>
+              <p className="text-xs text-stone-500 capitalize mt-0.5">
+                {currentRole} account
+              </p>
+            </div>
 
-              <nav className="flex items-center gap-1 bg-stone-100/50 rounded-full p-1.5">
-                {navItems.map((item, i) => {
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.slug}
-                      onClick={() => handleTab(i)}
-                      className={`
+            <nav className="flex items-center gap-1 bg-stone-100/50 rounded-full p-1.5">
+              {navItems.map((item, i) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.slug}
+                    onClick={() => handleTab(i)}
+                    className={`
                         flex items-center gap-2 px-2 lg:px-3 py-2 lg:py-2 rounded-full text-sm font-medium transition-all duration-300
-                        ${
-                          activeTab === i
-                            ? "bg-white text-stone-900 shadow-lg shadow-stone-200/50"
-                            : "text-stone-600 hover:text-stone-900 hover:bg-white/50"
-                        }
+                        ${activeTab === i
+                        ? "bg-white text-stone-900 shadow-lg shadow-stone-200/50"
+                        : "text-stone-600 hover:text-stone-900 hover:bg-white/50"
+                      }
                       `}
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span className="hidden lg:inline">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-            {/* </div> */}
-
-            {/* <div className="flex items-center gap-3">
-              <Button
-              onClick={()=> router.push('/')}
-              className="bg-gradient-to-r from-stone-900 to-stone-700 hover:from-stone-800 hover:to-stone-600 text-white shadow-lg shadow-stone-900/20 rounded-full px-2 lg:px-4 text-sm">
-                <ActionIcon className="w-4 h-4" />
-                <span className="hidden lg:inline">{actionButton.label}</span>
-              </Button>
-
-              <div className="relative">
-                <button
-                  onClick={() => setShowLogoutMenu(!showLogoutMenu)}
-                  className="p-2 text-stone-600 hover:text-stone-900 hover:bg-stone-100 rounded-full transition-all duration-300"
-                  title="Account menu"
-                >
-                  <LogOut className="w-5 h-5" />
-                </button>
-
-                {showLogoutMenu && (
-                  <div className="absolute right-0 mt-2 bg-white border border-stone-200/60 rounded-lg shadow-lg p-2 min-w-[160px] z-50">
-                    <button
-                      onClick={handleLogout}
-                      className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md transition-all duration-300 flex items-center gap-2"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      Sign Out
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div> */}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span className="hidden lg:inline">{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
           </div>
         </div>
       </header>

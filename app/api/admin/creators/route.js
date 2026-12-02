@@ -4,6 +4,7 @@
 // DELETE ?id=<profileId> — soft-delete / hard-delete creator
 
 import { createClient } from '@supabase/supabase-js';
+import { mergedPreferences, setLoginBlocked } from '@/lib/server/suspension';
 
 // ─── Shared auth helper ───────────────────────────────────────────────────────
 
@@ -192,19 +193,19 @@ export async function PATCH(request) {
       updates.is_verified       = true;
       updates.user_role         = 'creator';
       updates.verification_date = new Date().toISOString();
-      updates.preferences       = { suspended: false };
+      updates.preferences       = await mergedPreferences(adminClient, id, false);
     } else if (status === 'Pending') {
       updates.is_verified       = false;
       updates.user_role         = 'creator';
       updates.verification_date = null;
-      updates.preferences       = { suspended: false };
+      updates.preferences       = await mergedPreferences(adminClient, id, false);
     } else if (status === 'Suspended') {
       // user_role stays 'creator' — enum has no suspended_creator value
       // We track suspension via preferences.suspended = true
       updates.is_verified       = false;
       updates.user_role         = 'creator';
       updates.verification_date = null;
-      updates.preferences       = { suspended: true };
+      updates.preferences       = await mergedPreferences(adminClient, id, true);
     }
 
     const { data: updated, error: updateError } = await adminClient
@@ -219,7 +220,10 @@ export async function PATCH(request) {
       throw updateError;
     }
 
-    return Response.json({ success: true, status, profile: updated });
+    // Actually stop (or restore) sign-in: the flag alone blocks nothing
+    const loginBlocked = await setLoginBlocked(adminClient, id, status === 'Suspended');
+
+    return Response.json({ success: true, status, profile: updated, loginBlocked: status === 'Suspended' ? loginBlocked : false });
 
   } catch (error) {
     console.error('[admin/creators] PATCH error:', error);
